@@ -1,1 +1,56 @@
-# Rap-with-Friends
+# Rap with Friends
+
+Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Quatro direções, duas dificuldades, combos, recordes e música de demonstração original. Os personagens provisórios podem ser substituídos pela arte da equipa.
+
+Repositório: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
+
+## Jogar no Windows com apenas um download
+
+1. Abre **Releases → Instalar Rap with Friends** neste repositório.
+2. Descarrega apenas **CONFIGURAR.bat** e executa-o.
+3. Quando terminar, usa o atalho **Rap with Friends** no Ambiente de Trabalho.
+
+O instalador descarrega o jogo do GitHub, uma cópia portátil do Python 3.12.10 e as dependências. Não é necessário instalar Python ou Git previamente. Requer Windows 10/11 de 64 bits e internet durante a configuração e as atualizações. A instalação normal é por utilizador, sem pedir privilégios de administrador.
+
+Depois da primeira configuração, o jogo funciona offline. Na pasta `%LOCALAPPDATA%\RapWithFriends` ficam:
+
+**Repositório privado:** é necessário acesso ao repositório para descarregar o instalador. Ao configurar ou atualizar, o programa pede um token pessoal GitHub com permissão **Contents: Read** para esse repositório. A entrada fica oculta e o token não é guardado. Cria-o em GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens, selecionando apenas este repositório. Não coloques tokens no `.bat`, no código ou nos commits. Para jogar após instalar, não é necessária autenticação.
+
+| Ficheiro | Função |
+| --- | --- |
+| `CONFIGURAR.bat` | Instalar novamente a versão mais recente |
+| `INICIAR.bat` | Abrir o jogo sem descarregar atualizações |
+| `ATUALIZAR.bat` | Buscar a versão mais recente do ramo `main` no GitHub |
+
+Fecha o jogo antes de atualizar. A atualização é preparada e verificada antes de substituir a instalação atual. Os recordes ficam fora da pasta do programa e são preservados. A pasta `app.previous` guarda a versão anterior e as respetivas dependências.
+
+O `CONFIGURAR.bat` já aponta para `guigo-s/Rap-with-Friends`, no ramo `main`. Tanto o ficheiro do código-fonte como o publicado em Releases dispensam a introdução do endereço.
+
+## Controlos
+
+- **Setas ou A/S/W/D:** esquerda, baixo, cima e direita.
+- **Enter:** escolher; **esquerda/direita no menu:** mudar dificuldade.
+- **Esc/P:** pausa; **R na pausa:** recomeçar; **Backspace na pausa:** menu.
+- **F11:** ecrã inteiro; **M:** som.
+
+## Desenvolver e adicionar personagens
+
+Consulta [LEIA-ME.md](LEIA-ME.md) para executar a partir do código, integrar os PNGs da artista e editar a música e o mapa de notas. Para fazer alterações, trabalha numa cópia do repositório, não dentro de `app`: uma atualização substitui essa pasta. A versão anterior só fica guardada até à atualização seguinte.
+
+## Publicar o instalador no GitHub
+
+O repositório pode ser **público ou privado**. Num repositório privado, só quem tiver acesso consegue instalar e atualizar; o instalador pede autenticação. Publica todos estes ficheiros no ramo `main` e ativa GitHub Actions.
+
+O workflow **Testar Windows** prepara o Python portátil, instala as dependências e executa testes do jogo num runner Windows. Após os testes passarem, **Publicar CONFIGURAR.bat** cria a release `instalador`, com o endereço do repositório incluído no ficheiro. Também é possível executar esse segundo workflow manualmente.
+
+Depois de a primeira release ser publicada, o endereço estável para partilhar é [descarregar CONFIGURAR.bat](https://github.com/guigo-s/Rap-with-Friends/releases/download/instalador/CONFIGURAR.bat). Como o repositório é privado, é preciso iniciar sessão numa conta com acesso para descarregar esse ficheiro. Não precisas de reenviar ficheiros aos alunos: quando publicares alterações em `main`, basta usarem `ATUALIZAR.bat`.
+
+Os downloads vêm de GitHub, python.org, bootstrap.pypa.io e PyPI. O código-fonte inclui os instaladores e workflows para revisão. Confia apenas no repositório da tua equipa: as atualizações executam o código lá publicado.
+
+## Recuperar e desinstalar
+
+Se uma atualização não descarregar ou não passar nas verificações, volta a executar `ATUALIZAR.bat`; a instalação ativa é mantida. Se precisares de recuperar a versão anterior após uma atualização concluída, fecha o jogo, renomeia `app` para `app.com.problema` e `app.previous` para `app`.
+
+Para desinstalar, fecha o jogo, elimina `%LOCALAPPDATA%\RapWithFriends` e o atalho no Ambiente de Trabalho. Essa pasta inclui os recordes; copia `progress.json` antes se os quiseres guardar. O Python portátil pertence só ao jogo e sai com essa pasta.
+
+MIT. Não inclui código, personagens, músicas ou ficheiros do Friday Night Funkin.

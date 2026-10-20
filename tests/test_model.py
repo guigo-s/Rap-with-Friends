@@ -1,0 +1,80 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import wave
+
+from rapfriends.audio import generate_demo
+from rapfriends.model import Note, Session, load_chart
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class RhythmTests(unittest.TestCase):
+    def test_judgement_boundaries(self):
+        for error, score in ((0, 350), (0.045, 350), (0.046, 200), (0.09, 200), (0.091, 100), (0.15, 100)):
+            for direction in (-1, 1):
+                with self.subTest(error=error, direction=direction):
+                    session = Session([Note(1, 0, "player")])
+                    self.assertIsNotNone(session.hit(0, 1 + error * direction))
+                    self.assertEqual(session.score, score)
+
+    def test_wrong_key_and_duplicate_hit(self):
+        session = Session([Note(1, 0, "player")])
+        self.assertIsNone(session.hit(1, 1))
+        self.assertIsNotNone(session.hit(0, 1))
+        self.assertIsNone(session.hit(0, 1))
+        self.assertEqual(session.hits, 1)
+
+    def test_miss_breaks_combo_once(self):
+        session = Session([Note(1, 0, "player"), Note(2, 1, "player")])
+        session.hit(0, 1)
+        session.advance(2.16)
+        session.advance(4)
+        self.assertEqual((session.misses, session.combo, session.max_combo), (1, 0, 1))
+        self.assertEqual(session.accuracy, 50)
+
+    def test_opponent_does_not_affect_accuracy(self):
+        session = Session([Note(1, 0, "opponent")])
+        self.assertEqual(len(session.advance(1)), 1)
+        self.assertEqual(session.misses, 0)
+
+    def test_maps_are_playable(self):
+        path = ROOT / "charts" / "primeiro_encontro.json"
+        for easy in (False, True):
+            _, notes, duration = load_chart(path, easy)
+            session = Session(notes)
+            player_notes = [n for n in notes if n.side == "player"]
+            for note in player_notes:
+                session.advance(note.time)
+                session.hit(note.lane, note.time)
+            session.advance(duration + 1)
+            self.assertEqual(session.accuracy, 100)
+            self.assertEqual(session.hits, len(player_notes))
+            self.assertGreater(len(player_notes), 30)
+        _, normal, _ = load_chart(path)
+        _, easy, _ = load_chart(path, True)
+        self.assertLess(len(easy), len(normal))
+
+    def test_invalid_chart_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "chart.json"
+            for invalid in ({"beat": -1, "lane": 0, "side": "player"}, {"beat": 1, "lane": 4, "side": "player"}):
+                path.write_text(json.dumps({"bpm": 112, "beats": 16, "notes": [invalid]}))
+                with self.assertRaises(ValueError):
+                    load_chart(path)
+
+    def test_generated_audio_format_and_duration(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "demo.wav"
+            generate_demo(path, bpm=120, beats=4)
+            with wave.open(str(path)) as audio:
+                self.assertEqual(audio.getnchannels(), 1)
+                self.assertEqual(audio.getsampwidth(), 2)
+                self.assertEqual(audio.getframerate(), 22050)
+                self.assertAlmostEqual(audio.getnframes() / audio.getframerate(), 2.3, places=3)
+                self.assertTrue(any(audio.readframes(audio.getnframes())))
+
+
+if __name__ == "__main__":
+    unittest.main()
