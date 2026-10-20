@@ -2,7 +2,7 @@
 
 Destino: <https://github.com/guigo-s/Rap-with-Friends>, privado, ramo `main`.
 
-O instalador já contém este endereço. Antes de funcionar, o repositório precisa de receber o código do jogo. Nesta sessão, a rede bloqueou o acesso ao GitHub; nenhum ficheiro foi enviado e não foi possível confirmar a autenticação.
+O instalador já contém este endereço e os ficheiros foram publicados através da ligação GitHub. Este guia fica como alternativa para futuras publicações pelo navegador.
 
 ## Publicar pelo navegador, sem instalar ferramentas
 
@@ -12,7 +12,7 @@ O instalador já contém este endereço. Antes de funcionar, o repositório prec
 4. Arrasta **o conteúdo** da pasta `Rap-with-Friends` extraída para a página: `main.py`, `README.md`, `CONFIGURAR.bat`, as pastas `assets`, `rapfriends`, `tools`, `charts`, `tests` e `.github`, e os restantes ficheiros. Não envies o ZIP nem uma pasta extra a envolver tudo. Confirma que `.github/workflows/windows.yml` aparece na lista.
 5. Escreve `Adicionar jogo e instalador Windows` e confirma **Commit changes** no ramo `main`. Se o repositório ainda estiver vazio, confirma nas definições que o ramo inicial fica com o nome `main`.
 
-Depois, abre o separador **Actions**. O workflow **Testar Windows** verifica os scripts, prepara o Python portátil e testa o jogo. Se passar, o workflow **Publicar CONFIGURAR.bat** publica o instalador em **Releases → Instalar Rap with Friends**. Consulta os logs se algum passo falhar; os testes Windows ainda não foram executados nesta sessão.
+Depois, abre o separador **Actions**. O workflow **Testar Windows** verifica os scripts, prepara o Python portátil e testa o jogo. Se passar, o workflow **Publicar CONFIGURAR.bat** publica o instalador em **Releases → Instalar Rap with Friends**. Consulta os logs se algum passo falhar; o primeiro teste Windows da versão com login no navegador passou; o resultado de cada atualização fica disponível em Actions.
 
 Endereço do instalador após a publicação da release:
 

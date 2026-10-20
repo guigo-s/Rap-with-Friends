@@ -1,31 +1,28 @@
-# Verificação desta entrega
+# Verificação da versão publicada
 
-- Python usado nos testes: 3.12.14, Linux.
-- `python -m unittest discover -s tests -v`: **7 testes passaram**. Cobrem limites de precisão, tecla errada, acerto duplicado, falhas, combo, adversário, os dois mapas de dificuldade, rejeição de dados inválidos e geração de áudio.
-- Compilação dos ficheiros Python: sem erros de sintaxe.
-- WAV de demonstração incluído: mono, PCM de 16 bits, 22 050 Hz, aproximadamente 51,7 segundos.
-- **A execução gráfica e o teste integrado `--smoke-test` não foram executados**, porque não foi possível instalar Pygame neste ambiente. Não foi realizado um teste num computador Windows.
+Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
-Antes da apresentação, abrir `Iniciar Windows.bat` num computador da escola, completar uma batalha com som, experimentar pausa, ecrã inteiro e ambos os níveis. O primeiro lançamento requer Python e internet para instalar a biblioteca. Consultar `LEIA-ME.md`.
+## Validação em Windows
 
-## Instalador e atualizador GitHub
+O [workflow Testar Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39484508301) passou para o commit `f503ba3cc2d77424ca0925a7cb5ac9813c32e761`:
 
-Foram acrescentados `CONFIGURAR.bat` independente, `INICIAR.bat`, `ATUALIZAR.bat`, Python portátil privado e verificação de dependências antes da troca da aplicação. O workflow `.github/workflows/windows.yml` testa estes passos num runner Windows e gera capturas. `.github/workflows/installer.yml` publica o instalador após os testes.
+- Análise de sintaxe PowerShell e verificação do bootstrap independente.
+- Testes com respostas simuladas: download público, autenticação privada e conta sem acesso.
+- Download real da API GitHub para o repositório privado, com credencial de automação.
+- Instalação do Python portátil e Pygame a partir de uma pasta nova, com espaços no caminho.
+- Oito testes Python de regras, áudio e importação isolada de `rapfriends`.
+- Teste integrado: menus, pausa, mudança de dificuldade, batalha perfeita e batalha sem acertos.
+- Renderização de capturas de menu, jogo, instruções e resultado.
+- Rejeição de pacote incompleto preservando a aplicação instalada.
 
-Estes workflows foram preparados, mas ainda não foram executados no GitHub nesta entrega. A publicação depende da ligação à conta e do endereço do repositório. Não foi possível validar PowerShell ou executar os ficheiros `.bat` neste ambiente Linux. O instalador só pode descarregar o jogo depois de os ficheiros estarem publicados no repositório.
+Os testes de renderização usaram os drivers SDL `dummy`: não verificam som nos altifalantes, latência física ou interação presencial com a janela. Ainda é necessário experimentar no computador da escola.
 
-Os dois ficheiros YAML foram analisados sem erros de estrutura. O bootstrap foi verificado quanto ao separador do código PowerShell, conteúdo ASCII e terminações de linha Windows. Os sete testes Python voltaram a passar após a integração do diretório de dados do instalador.
+## Instalação e autenticação
 
-O instalador e o atualizador também suportam repositórios privados através do endpoint GitHub API `zipball`. Quando o acesso anónimo é recusado, pedem um token de leitura com entrada oculta; não o escrevem no manifesto ou no disco. Esta autenticação ainda não foi validada contra o repositório privado do utilizador.
+O `CONFIGURAR.bat` foi publicado automaticamente em [Releases](https://github.com/guigo-s/Rap-with-Friends/releases/tag/instalador). Basta descarregar esse ficheiro.
 
-Destino configurado: `guigo-s/Rap-with-Friends`, ramo `main`. A tentativa de consulta com `gh api` foi bloqueada pela rede (`socket: operation not permitted`); a tentativa de acesso adicional foi interrompida. Não foi possível confirmar a validade das credenciais ou publicar ficheiros. Existe um guia de publicação manual em `PUBLICAR-NO-GITHUB.md`.
+Para o repositório privado, o instalador prepara o GitHub CLI oficial, verifica o checksum e inicia `gh auth login --web`. A conta é autorizada no navegador com um código. A sessão fica sob gestão do GitHub CLI para ser reutilizada nas atualizações. O login interativo real no navegador ainda requer verificação manual pelo utilizador; o CI usa uma credencial de automação.
 
-## Correção do erro de importação rapfriends
+O erro de importação `rapfriends` foi reproduzido antes da correção e o teste de regressão passou após acrescentar o diretório do jogo aos caminhos de importação. O instalador também repara `python312._pth` nas instalações antigas. `CORRIGIR.bat` está disponível para reparação local sem rede.
 
-Foi reproduzido `ModuleNotFoundError: No module named 'rapfriends'` ao importar o ponto de entrada num processo Python isolado, sem a pasta do jogo nos caminhos de importação. O arranque agora acrescenta explicitamente a pasta de `main.py`; o instalador inclui `..\app` no ficheiro `python312._pth` e corrige esse ficheiro nas instalações anteriores. A validação do pacote também confirma a presença de todos os módulos de `rapfriends`.
-
-O teste de regressão falhou antes da correção e passou depois. A suite atual tem **8 testes, todos passaram** em Linux. O teste de importação substitui a biblioteca gráfica por um módulo mínimo; não valida a janela, áudio de saída ou execução Windows. `CORRIGIR.bat` repara o caminho de uma instalação existente sem rede, preservando uma cópia do ficheiro original; ainda não foi executado em Windows neste ambiente.
-
-## Login no navegador
-
-O pedido manual de token foi substituído pelo login oficial do GitHub CLI com `auth login --web`. O instalador prepara a versão portátil do CLI, verifica o SHA256 da release, inicia o fluxo de autorização com código no navegador e reutiliza a sessão nas atualizações. `RWF_GITHUB_TOKEN` continua disponível apenas como opção de automação/CI. O bootstrap inclui o mesmo código que o atualizador. O workflow Windows inclui testes com respostas simuladas para download público, autenticação de repositório privado e recusa de conta sem acesso. O login real no navegador ainda requer verificação manual no Windows.
+Nenhuma credencial de utilizador é incluída no código ou no pacote do jogo.
