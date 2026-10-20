@@ -1,0 +1,2 @@
+Coloca aqui os PNGs transparentes: idle.png, left.png, down.png, up.png, right.png.
+Consulta LEIA-ME.md para dimensoes e instrucoes.
