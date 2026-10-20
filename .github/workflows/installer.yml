@@ -1,0 +1,41 @@
+name: Publicar CONFIGURAR.bat
+on:
+  workflow_run:
+    workflows: [Testar Windows]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publicar-instalador
+  cancel-in-progress: false
+jobs:
+  installer:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inserir o repositorio no instalador
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          path = Path('CONFIGURAR.bat')
+          content = path.read_text()
+          replacement = "$DefaultRepository = '" + os.environ['REPOSITORY'] + "'"
+          content, count = re.subn(r"(?m)^\$DefaultRepository = '[^']*'$", lambda match: replacement, content)
+          assert count == 1
+          path.write_bytes(content.replace('\r\n', '\n').replace('\n', '\r\n').encode('utf-8'))
+          PY
+      - name: Publicar ficheiro de configuracao
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view instalador >/dev/null 2>&1; then
+            gh release create instalador --title "Instalar Rap with Friends" --notes "Descarrega apenas CONFIGURAR.bat e executa-o. Ele instala o jogo, Python e as dependencias. Depois usa INICIAR.bat e ATUALIZAR.bat. Windows 10/11 de 64 bits."
+          fi
+          gh release upload instalador CONFIGURAR.bat --clobber

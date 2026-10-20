@@ -14,7 +14,7 @@ O instalador descarrega o jogo do GitHub, uma cópia portátil do Python 3.12.10
 
 Depois da primeira configuração, o jogo funciona offline. Na pasta `%LOCALAPPDATA%\RapWithFriends` ficam:
 
-**Repositório privado:** é necessário acesso ao repositório para descarregar o instalador. Ao configurar ou atualizar, o programa pede um token pessoal GitHub com permissão **Contents: Read** para esse repositório. A entrada fica oculta e o token não é guardado. Cria-o em GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens, selecionando apenas este repositório. Não coloques tokens no `.bat`, no código ou nos commits. Para jogar após instalar, não é necessária autenticação.
+**Repositório privado:** ao configurar, o programa prepara o GitHub CLI oficial e inicia o login no navegador. Copia o código mostrado na janela, abre a página indicada (se não abrir automaticamente), entra na tua conta e autoriza o GitHub CLI. A conta precisa de acesso a `guigo-s/Rap-with-Friends`. Não é necessário criar ou copiar tokens pessoais. O GitHub CLI gere a sessão e reutiliza-a nas atualizações; para jogar depois de instalado, não é necessária autenticação. A senha é introduzida apenas na página do GitHub, nunca no instalador.
 
 | Ficheiro | Função |
 | --- | --- |
@@ -45,7 +45,14 @@ O workflow **Testar Windows** prepara o Python portátil, instala as dependênci
 
 Depois de a primeira release ser publicada, o endereço estável para partilhar é [descarregar CONFIGURAR.bat](https://github.com/guigo-s/Rap-with-Friends/releases/download/instalador/CONFIGURAR.bat). Como o repositório é privado, é preciso iniciar sessão numa conta com acesso para descarregar esse ficheiro. Não precisas de reenviar ficheiros aos alunos: quando publicares alterações em `main`, basta usarem `ATUALIZAR.bat`.
 
-Os downloads vêm de GitHub, python.org, bootstrap.pypa.io e PyPI. O código-fonte inclui os instaladores e workflows para revisão. Confia apenas no repositório da tua equipa: as atualizações executam o código lá publicado.
+Os downloads vêm de GitHub, python.org, bootstrap.pypa.io e PyPI. O GitHub CLI é descarregado da release oficial `cli/cli`, com verificação SHA256 do arquivo. A sessão é gerida pelo GitHub CLI (cofre de credenciais do Windows quando disponível; configuração em `github-auth`). Para terminar a sessão neste computador, abre o PowerShell e executa:
+
+```powershell
+$env:GH_CONFIG_DIR = "$env:LOCALAPPDATA\RapWithFriends\github-auth"
+& "$env:LOCALAPPDATA\RapWithFriends\github-cli\gh.exe" auth logout --hostname github.com
+```
+
+ O código-fonte inclui os instaladores e workflows para revisão. Confia apenas no repositório da tua equipa: as atualizações executam o código lá publicado.
 
 ## Recuperar e desinstalar
 

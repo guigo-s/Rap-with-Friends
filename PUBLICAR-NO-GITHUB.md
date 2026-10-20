@@ -22,6 +22,6 @@ O `CONFIGURAR.bat` incluído no ZIP também pode ser usado diretamente depois de
 
 ## Repositório privado
 
-Só quem tiver acesso ao repositório consegue descarregar e atualizar o jogo. O instalador pede um token pessoal GitHub, com entrada oculta. Usa um token fine-grained limitado a este repositório, com **Contents: Read**. Não o coloques em ficheiros, commits ou mensagens. Ele não será guardado pelo jogo. Para abrir o jogo depois de instalado, basta `INICIAR.bat`, sem token e sem internet.
+Só quem tiver acesso ao repositório consegue descarregar e atualizar o jogo. O instalador prepara o GitHub CLI oficial, mostra um código e inicia o login no navegador. Entra na tua conta GitHub e autoriza a aplicação. Não é preciso criar tokens pessoais. A sessão será reutilizada nas atualizações. Para abrir o jogo depois de instalado, basta `INICIAR.bat`, sem login e sem internet.
 
 As alterações futuras entram em `main`; os computadores instalados podem obtê-las através de `ATUALIZAR.bat`.

@@ -7,6 +7,12 @@ from pathlib import Path
 import sys
 import time
 
+# Embedded CPython uses an isolated ._pth file and can omit this directory.
+# Always resolve the game's own modules relative to this file, not the CWD.
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 try:
     import pygame as pg
@@ -18,7 +24,6 @@ from rapfriends.audio import generate_demo
 from rapfriends.model import Session, load_chart
 from rapfriends.visuals import Painter, INK, PAPER, MUTED, CORAL, LIME, CYAN, PURPLE, LANES
 
-ROOT = Path(__file__).resolve().parent
 KEYS = {pg.K_LEFT: 0, pg.K_a: 0, pg.K_DOWN: 1, pg.K_s: 1,
         pg.K_UP: 2, pg.K_w: 2, pg.K_RIGHT: 3, pg.K_d: 3}
 LANE_X = (696, 838, 980, 1122)

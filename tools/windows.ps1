@@ -42,6 +42,9 @@ function Ensure-Python {
     $runtime = Join-Path $InstallRoot 'runtime'
     $script:python = Join-Path $runtime 'python.exe'
     if (Test-Path -LiteralPath $script:python) {
+        # Repair the import paths of installations made with the first installer.
+        @('python312.zip', '.', 'Lib', 'Lib\site-packages', '..\app', '..\app\.packages', 'import site') |
+            Set-Content -LiteralPath (Join-Path $runtime 'python312._pth') -Encoding ASCII
         & $script:python -c 'import pip, ssl, zipfile' 2>$null
         if ($LASTEXITCODE -eq 0) { return }
         throw 'O Python local esta danificado. Feche o jogo, elimine a pasta runtime e execute CONFIGURAR.bat novamente.'
@@ -54,7 +57,7 @@ function Ensure-Python {
     Expand-Archive -LiteralPath $archive -DestinationPath $runtimeStage
     # Embedded CPython deliberately isolates imports. Enable local site-packages
     # for pip, and the active app's private dependency directory for the game.
-    @('python312.zip', '.', 'Lib', 'Lib\site-packages', '..\app\.packages', 'import site') |
+    @('python312.zip', '.', 'Lib', 'Lib\site-packages', '..\app', '..\app\.packages', 'import site') |
         Set-Content -LiteralPath (Join-Path $runtimeStage 'python312._pth') -Encoding ASCII
     $bootstrapPip = Join-Path $temp 'get-pip.py'
     Download 'https://bootstrap.pypa.io/get-pip.py' $bootstrapPip
@@ -111,13 +114,13 @@ try {
     if (-not $SourceDirectory) {
         Write-Host "A procurar a versao mais recente em $Repository ($Branch)..." -ForegroundColor Cyan
         $zip = Join-Path $temp 'source.zip'
-        Download-GitHubSource $Repository $Branch $zip
+        Download-GitHubSource $Repository $Branch $zip $InstallRoot
         Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $temp 'source')
         $folders = @(Get-ChildItem -LiteralPath (Join-Path $temp 'source') -Directory)
         if ($folders.Count -ne 1) { throw 'Arquivo GitHub invalido.' }
         $SourceDirectory = $folders[0].FullName
     }
-    foreach ($file in @('main.py', 'requirements.txt', 'CONFIGURAR.bat', 'INICIAR.bat', 'ATUALIZAR.bat', 'rapfriends\model.py', 'tools\windows.ps1', 'tools\verify_install.py', 'tools\github-download.ps1')) {
+    foreach ($file in @('main.py', 'requirements.txt', 'CONFIGURAR.bat', 'INICIAR.bat', 'ATUALIZAR.bat', 'rapfriends\__init__.py', 'rapfriends\audio.py', 'rapfriends\model.py', 'rapfriends\visuals.py', 'tools\windows.ps1', 'tools\verify_install.py', 'tools\github-download.ps1')) {
         if (-not (Test-Path -LiteralPath (Join-Path $SourceDirectory $file))) { throw "Download incompleto: falta $file." }
     }
     $stage = Join-Path $InstallRoot ('stage-' + [guid]::NewGuid().ToString('N'))

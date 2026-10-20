@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.userdata/
+build/
+dist/
+*.spec
+.packages/
+runtime/
+app.previous/
+stage-*/
+installation.json
+*.lock
+github-cli/
+github-auth/

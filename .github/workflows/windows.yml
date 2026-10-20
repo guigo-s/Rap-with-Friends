@@ -1,0 +1,70 @@
+name: Testar Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar PowerShell e instalador independente
+        shell: powershell
+        run: |
+          $errors = $null
+          $tokens = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$pwd/tools/windows.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+          $bat = [IO.File]::ReadAllText("$pwd/CONFIGURAR.bat")
+          $payload = ($bat -split '(?m)^#==POWERSHELL==\r?$', 2)[1]
+          [System.Management.Automation.Language.Parser]::ParseInput($payload, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+          $helper = [IO.File]::ReadAllText("$pwd/tools/github-download.ps1")
+          [System.Management.Automation.Language.Parser]::ParseInput($helper, [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count) { throw ($errors | Out-String) }
+          $embedded = (($payload -split '# BEGIN GITHUB DOWNLOAD\r?\n', 2)[1] -split '\r?\n# END GITHUB DOWNLOAD', 2)[0]
+          if ($embedded.Trim().Replace("`r`n", "`n") -ne $helper.Trim().Replace("`r`n", "`n")) { throw 'Bootstrap desatualizado' }
+          & ./tests/test_github_download.ps1
+      - name: Verificar download da API (incluindo repositorios privados)
+        shell: powershell
+        env:
+          RWF_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          . ./tools/github-download.ps1
+          Download-GitHubSource '${{ github.event.pull_request.head.repo.full_name || github.repository }}' '${{ github.head_ref || github.ref_name }}' "$env:RUNNER_TEMP/github-source.zip"
+          if (-not (Test-Path "$env:RUNNER_TEMP/github-source.zip")) { throw 'Download falhou' }
+      - name: Instalar sem Python preexistente
+        shell: powershell
+        run: |
+          & ./tools/windows.ps1 -Action Install -InstallRoot "$env:RUNNER_TEMP/Rap with Friends" -Repository '${{ github.repository }}' -SourceDirectory $pwd
+          if ($LASTEXITCODE -ne 0) { throw 'Instalacao falhou' }
+      - name: Testar jogo e capturas com Python instalado
+        shell: powershell
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          $root = "$env:RUNNER_TEMP/Rap with Friends"
+          $python = "$root/runtime/python.exe"
+          & $python "$root/app/main.py" --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw 'Smoke test falhou' }
+          foreach ($screen in @('menu', 'play', 'help', 'result')) {
+            & $python "$root/app/main.py" --screenshot "$env:RUNNER_TEMP/$screen.png" --screen $screen
+            if ($LASTEXITCODE -ne 0) { throw "Captura $screen falhou" }
+          }
+      - name: Confirmar que uma instalacao invalida preserva o jogo
+        shell: powershell
+        run: |
+          $root = "$env:RUNNER_TEMP/Rap with Friends"
+          $before = (Get-FileHash "$root/app/main.py").Hash
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./tools/windows.ps1 -Action Install -InstallRoot $root -Repository '${{ github.repository }}' -SourceDirectory "$env:RUNNER_TEMP"
+          if ($LASTEXITCODE -eq 0) { throw 'Deveria ter rejeitado o pacote incompleto' }
+          if ((Get-FileHash "$root/app/main.py").Hash -ne $before) { throw 'Alterou a versao anterior' }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas-windows
+          path: ${{ runner.temp }}/*.png

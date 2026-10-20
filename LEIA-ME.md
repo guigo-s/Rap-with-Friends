@@ -6,7 +6,7 @@ Protótipo jogável em **Python + Pygame**, para apresentar o curso de informát
 
 **Instalação automática recomendada:** descarrega apenas `CONFIGURAR.bat` da release do GitHub e executa-o. Ele descarrega o projeto, Python portátil e as dependências. Depois usa `INICIAR.bat` e `ATUALIZAR.bat` em `%LOCALAPPDATA%\RapWithFriends`. Consulta [README.md](README.md) para o funcionamento e publicação no GitHub. As instruções abaixo destinam-se a quem quer desenvolver a partir do código-fonte.
 
-Se o repositório for privado, configurar e atualizar requerem um token GitHub de leitura desse repositório. O programa pede-o com entrada oculta e não o guarda. Não é necessário token para jogar offline. Nunca o partilhes numa conversa ou num commit.
+Se o repositório for privado, o instalador inicia a autenticação no navegador através do GitHub CLI oficial: copia o código apresentado, entra na tua conta e autoriza o acesso. Não precisas de criar um token pessoal. A sessão é reutilizada nas atualizações. Não é necessário login para jogar offline.
 
 1. Instala **Python 3.10 ou superior** de <https://www.python.org/downloads/windows/>. Ativa **Add python.exe to PATH**. Python 3.12 ou 3.13 é uma boa escolha.
 2. Extrai o ZIP inteiro para uma pasta onde possas escrever, por exemplo `Documentos\RapWithFriends`.
