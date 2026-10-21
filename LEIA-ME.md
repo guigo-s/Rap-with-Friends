@@ -1,6 +1,6 @@
 # Rap with Friends
 
-Protótipo jogável em **Python + Pygame**, para apresentar o curso de informática à comunidade escolar. Inspirado nas mecânicas de jogos como Friday Night Funkin. Código, instrumental de demonstração e desenhos provisórios originais; não inclui ficheiros do jogo original.
+Protótipo jogável em **Python + Pygame**, para apresentar o curso de informática à comunidade escolar. Inspirado nas mecânicas de jogos como Friday Night Funkin. Código, cenário, instrumental de demonstração e desenhos provisórios originais. As três músicas e mapas do mod Garcello têm créditos e direitos próprios em CREDITOS.md.
 
 ## Começar no Windows
 
@@ -12,7 +12,7 @@ Se o repositório for privado, o instalador inicia a autenticação no navegador
 2. Extrai o ZIP inteiro para uma pasta onde possas escrever, por exemplo `Documentos\RapWithFriends`.
 3. Prepara o ambiente de desenvolvimento com os comandos abaixo. O instalador automático usa o seu próprio Python, sem alterar esta cópia de desenvolvimento.
 
-O jogo abre numa janela 1280 × 720 que pode ser redimensionada. A demo chama-se **Primeiro encontro**, tem 112 BPM e dura aproximadamente 51 segundos. Os primeiros compassos servem para ouvir o ritmo; Byte e Nova alternam as suas frases. Só controlas as setas do lado direito.
+O jogo abre numa janela 1280 × 720 que pode ser redimensionada. Em **Jogar**, escolhe **Headache** (1:47), **Nerves** (1:55), **Release** (2:24) ou a demo original **Primeiro encontro** (0:51). A batalha tem um cenário comum, o adversário à esquerda e o jogador à direita. Cada lado tem quatro setas. Só controlas as setas da direita; o adversário joga automaticamente à esquerda.
 
 Também podes executar no terminal, dentro desta pasta:
 
@@ -37,9 +37,9 @@ py -3 -m venv .venv
 | Ecrã inteiro | F11 |
 | Ajustar sincronização em Como jogar | - e +, passos de 10 ms |
 
-Os botões também aceitam o rato. As notas sobem: carrega quando coincidirem com o contorno. Não há notas longas nesta versão. Uma tecla fora da janela não desconta pontos; deixar passar uma nota conta como falha. A música continua até ao fim, mesmo com falhas, para facilitar demonstrações públicas.
+Os botões também aceitam o rato. As notas sobem: carrega quando coincidirem com o contorno. Nas notas com cauda, mantém a direção premida até ao fim. Completar uma cauda vale mais 100 pontos; soltar cedo conta como uma falha e quebra o combo. Uma tecla fora da janela não desconta pontos; deixar passar uma nota conta como falha. A música continua até ao fim, mesmo com falhas, para facilitar demonstrações públicas.
 
-**Pontuação:** perfeito até 45 ms = 350; boa até 90 ms = 200; quase até 150 ms = 100. A precisão pondera cada acerto a 100%, 75% ou 40%, e cada falha a 0%. Uma falha quebra o combo. A classificação final é S (95%), A (85%), B (70%), C (50%) ou D. Os recordes são separados por dificuldade e guardados em `%LOCALAPPDATA%\RapWithFriends\progress.json`, juntamente com o ajuste de áudio.
+**Pontuação:** perfeito até 45 ms = 350; boa até 90 ms = 200; quase até 150 ms = 100. A precisão pondera cada acerto a 100%, 75% ou 40%, e cada falha a 0%. Uma falha quebra o combo. A classificação final é S (95%), A (85%), B (70%), C (50%) ou D. Os recordes são separados por música e dificuldade e guardados em `%LOCALAPPDATA%\RapWithFriends\progress.json`, juntamente com o ajuste de áudio.
 
 Usa auscultadores com fio para reduzir atraso. Se os acertos surgirem com valores negativos (adiantados), aumenta o ajuste. Se surgirem positivos (atrasados), diminui. Sem dispositivo de áudio, o jogo permite executar a parte visual, mas é preciso som para jogar com ritmo.
 
@@ -88,11 +88,11 @@ O mapa editável está em `charts/primeiro_encontro.json`:
 
 - `beat` começa em zero no início do áudio. O tempo é `beat × 60 / bpm` segundos. Decimais permitem subdivisões.
 - `lane`: 0 = esquerda, 1 = baixo, 2 = cima, 3 = direita.
-- `side`: `player` para notas jogáveis, `opponent` para poses automáticas.
+- `side`: `player` para notas jogáveis à direita, `opponent` para notas automáticas à esquerda. O campo opcional `length` indica a duração de uma nota de segurar, em segundos.
 - `beats` define a duração da batalha e deve corresponder à música. Deixa pelo menos 150 ms entre a última nota e o fim.
-- O modo fácil remove as notas que não estão em tempos inteiros. O normal inclui todas.
+- A demo original simplifica o modo fácil removendo notas fora dos tempos inteiros. Nos mapas de Garcello, são usados os JSON fácil e normal adaptados do mod, incluindo notas fracionárias e sustains.
 
-Para usar outra música, coloca um WAV ou OGG original/autorizado em `assets/`, muda `audio`, `bpm`, `beats` e edita as notas do JSON. O início do ficheiro deve corresponder ao beat zero. Apenas substituir o áudio não sincroniza as notas automaticamente. Esta versão tem uma música selecionada diretamente em `main.py` e não inclui editor de mapas.
+Para usar outra música, coloca um WAV ou OGG original/autorizado em `assets/`, muda `audio`, `bpm`, `beats` e edita as notas do JSON. O início do ficheiro deve corresponder ao beat zero. Apenas substituir o áudio não sincroniza as notas automaticamente. As músicas selecionáveis estão em `charts/catalog.json`, com os caminhos dos mapas fácil e normal. Esta versão não inclui editor de mapas.
 
 `python tools/generate_chart.py` recria o mapa da demo **substituindo as alterações manuais**. Não é necessário executá-lo para jogar.
 
@@ -132,4 +132,4 @@ Em ambientes sem ecrã, define `SDL_VIDEODRIVER=dummy` e `SDL_AUDIODRIVER=dummy`
 - **Não há som:** confirma a saída de áudio do Windows, verifica a tecla M e reinicia o jogo depois de ligar os auscultadores.
 - **Desfasamento:** ajusta em Como jogar. Bluetooth pode introduzir atraso variável.
 
-É um protótipo de projeto escolar, ainda sem validação presencial nos computadores da escola. Inclui código-fonte, não um executável `.exe`. A licença MIT em `LICENSE` cobre o conteúdo original incluído. Novas músicas e artes devem ter as suas próprias permissões e créditos.
+É um protótipo de projeto escolar, ainda sem validação presencial nos computadores da escola. Inclui código-fonte, não um executável `.exe`. A licença MIT em `LICENSE` cobre o código e o conteúdo original incluído. Os conteúdos do mod Garcello estão creditados separadamente em `CREDITOS.md`. Novas músicas e artes devem ter as suas próprias permissões e créditos.

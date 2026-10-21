@@ -123,6 +123,9 @@ try {
     foreach ($file in @('main.py', 'requirements.txt', 'CONFIGURAR.bat', 'INICIAR.bat', 'ATUALIZAR.bat', 'rapfriends\__init__.py', 'rapfriends\audio.py', 'rapfriends\model.py', 'rapfriends\visuals.py', 'tools\windows.ps1', 'tools\verify_install.py', 'tools\github-download.ps1')) {
         if (-not (Test-Path -LiteralPath (Join-Path $SourceDirectory $file))) { throw "Download incompleto: falta $file." }
     }
+    if (-not (Test-Path -LiteralPath (Join-Path $SourceDirectory 'charts\catalog.json'))) {
+        throw 'Download incompleto: falta o catalogo de musicas.'
+    }
     $stage = Join-Path $InstallRoot ('stage-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $stage | Out-Null
     Get-ChildItem -LiteralPath $SourceDirectory -Force |

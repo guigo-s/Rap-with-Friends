@@ -1,6 +1,6 @@
 # Rap with Friends
 
-Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Quatro direções, duas dificuldades, combos, recordes e música de demonstração original. Os personagens provisórios podem ser substituídos pela arte da equipa.
+Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Cenário de batalha, adversário à esquerda, jogador à direita e quatro setas para cada lado. Inclui Headache, Nerves e Release, do mod Garcello, e uma música de demonstração original. Os personagens provisórios podem ser substituídos pela arte da equipa.
 
 Repositório: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
@@ -33,6 +33,10 @@ O `CONFIGURAR.bat` já aponta para `guigo-s/Rap-with-Friends`, no ramo `main`. T
 - **Esc/P:** pausa; **R na pausa:** recomeçar; **Backspace na pausa:** menu.
 - **F11:** ecrã inteiro; **M:** som.
 
+Em **Jogar**, escolhe uma das quatro músicas com cima/baixo; esquerda/direita altera a dificuldade e Enter inicia a batalha. Controlas apenas as setas da direita. As setas da esquerda são executadas automaticamente pelo adversário. Nas notas com cauda, mantém a tecla até ao fim: completar a cauda vale mais 100 pontos; largar cedo quebra o combo e conta como falha. A música continua mesmo com falhas, para apresentações na escola.
+
+O modo fácil usa o mapa fácil do mod com velocidade de deslocação inferior; normal usa o respetivo mapa normal. Os recordes são separados por música e dificuldade. As faixas do mod usam os mapas temporais adaptados de FNF, não uma sequência aleatória gerada pelo programa. A sincronização pode ser ajustada em **Como jogar**.
+
 ## Desenvolver e adicionar personagens
 
 Consulta [LEIA-ME.md](LEIA-ME.md) para executar a partir do código, integrar os PNGs da artista e editar a música e o mapa de notas. Para fazer alterações, trabalha numa cópia do repositório, não dentro de `app`: uma atualização substitui essa pasta. A versão anterior só fica guardada até à atualização seguinte.
@@ -60,4 +64,4 @@ Se uma atualização não descarregar ou não passar nas verificações, volta a
 
 Para desinstalar, fecha o jogo, elimina `%LOCALAPPDATA%\RapWithFriends` e o atalho no Ambiente de Trabalho. Essa pasta inclui os recordes; copia `progress.json` antes se os quiseres guardar. O Python portátil pertence só ao jogo e sai com essa pasta.
 
-MIT. Não inclui código, personagens, músicas ou ficheiros do Friday Night Funkin.
+Código, cenário e conteúdo original: MIT. As músicas e mapas do mod Garcello têm autoria e direitos próprios; consulta [CREDITOS.md](CREDITOS.md).

@@ -51,9 +51,13 @@ jobs:
           $python = "$root/runtime/python.exe"
           & $python "$root/app/main.py" --smoke-test
           if ($LASTEXITCODE -ne 0) { throw 'Smoke test falhou' }
-          foreach ($screen in @('menu', 'play', 'help', 'result')) {
+          foreach ($screen in @('menu', 'songs', 'play', 'help', 'result')) {
             & $python "$root/app/main.py" --screenshot "$env:RUNNER_TEMP/$screen.png" --screen $screen
             if ($LASTEXITCODE -ne 0) { throw "Captura $screen falhou" }
+          }
+          foreach ($song in @('nerves', 'release', 'demo')) {
+            & $python "$root/app/main.py" --screenshot "$env:RUNNER_TEMP/play-$song.png" --screen play --song $song
+            if ($LASTEXITCODE -ne 0) { throw "Captura $song falhou" }
           }
       - name: Confirmar que uma instalacao invalida preserva o jogo
         shell: powershell

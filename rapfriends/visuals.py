@@ -17,6 +17,7 @@ class Painter:
         self.s = surface
         self.fonts = {}
         self.sprites = {}
+        self.stages = {}
         for who in ("player", "opponent"):
             for state in ("idle", "left", "down", "up", "right"):
                 path = root / "assets" / "characters" / who / f"{state}.png"
@@ -54,6 +55,70 @@ class Painter:
             for y in range(0, 720, 48):
                 pg.draw.circle(self.s, (37, 40, 51), (x, y), 1)
         pg.draw.line(self.s, (43, 46, 57), (0, 666), (1280, 666))
+
+    def stage(self, beat, theme="headache"):
+        """Original alley stage: city, brick wall, neon, speakers and perspective floor."""
+        if theme not in self.stages:
+            back = pg.Surface((1280, 720))
+            for y in range(720):
+                v = y / 720
+                color = (int(20 + 14 * v), int(30 + 18 * v), int(44 + 14 * v))
+                pg.draw.line(back, color, (0, y), (1280, y))
+            for i in range(18):
+                x = i * 80 - 25
+                height = 100 + (i * 71) % 160
+                pg.draw.rect(back, (18, 27, 37), (x, 355 - height, 70, height))
+                for wy in range(370 - height, 340, 27):
+                    for wx in range(x + 12, x + 65, 20):
+                        if (wx + wy) % 5:
+                            pg.draw.rect(back, (54, 86, 91), (wx, wy, 7, 11))
+            pg.draw.rect(back, (39, 55, 62), (0, 307, 1280, 231))
+            for row, y in enumerate(range(307, 538, 35)):
+                pg.draw.line(back, (27, 42, 49), (0, y), (1280, y), 3)
+                for x in range(-90 + (row % 2) * 60, 1280, 120):
+                    pg.draw.line(back, (27, 42, 49), (x, y), (x, y + 35), 3)
+            # Wall piping and an illuminated sign; no borrowed game assets.
+            pg.draw.lines(back, (18, 32, 39), False, [(50, 180), (50, 470), (200, 470), (200, 532)], 18)
+            pg.draw.lines(back, (73, 95, 101), False, [(50, 180), (50, 470), (200, 470), (200, 532)], 5)
+            pg.draw.rect(back, (15, 24, 33), (833, 281, 350, 85), border_radius=8)
+            pg.draw.rect(back, (76, 165, 170), (838, 286, 340, 75), 3, border_radius=8)
+            pg.draw.rect(back, (23, 29, 39), (0, 535, 1280, 185))
+            for y in (548, 575, 615, 672):
+                pg.draw.line(back, (52, 63, 74), (0, y), (1280, y), 2)
+            for x in range(-800, 2200, 180):
+                pg.draw.line(back, (48, 57, 70), (640 + (x - 640) * 0.18, 535), (x, 720), 2)
+            # A lamp silhouette at the far left.
+            pg.draw.line(back, (12, 20, 28), (104, 286), (104, 542), 10)
+            pg.draw.rect(back, (107, 177, 178), (75, 275, 61, 12), border_radius=5)
+            self.stages[theme] = back
+        self.s.blit(self.stages[theme], (0, 0))
+        self.text("RAP WITH FRIENDS", 23, (118, 220, 213), (1008, 323), "center", True)
+        self.text("AFTER CLASS", 35, (54, 91, 103), (320, 385), "center", True)
+        # Animated fog and speaker cones follow the beat.
+        fog = pg.Surface((1280, 720), pg.SRCALPHA)
+        for i in range(5):
+            x = (i * 340 + beat * 10) % 1700 - 320
+            pg.draw.ellipse(fog, (110, 183, 181, 12 if theme != "release" else 25), (x, 470 + i % 2 * 25, 430, 130))
+        self.s.blit(fog, (0, 0))
+        for x, y, w, h in ((552, 460, 176, 154), (570, 363, 140, 91)):
+            self.panel((x + 5, y + 7, w, h), (10, 15, 22), 6)
+            self.panel((x, y, w, h), (32, 35, 44), 6, (78, 81, 92))
+            for cy in ((y + 45, y + 111) if h > 100 else (y + 45,)):
+                radius = 27 if h > 100 else 30
+                pg.draw.circle(self.s, (10, 13, 19), (x + w // 2, cy), radius + 5)
+                pg.draw.circle(self.s, (72, 76, 89), (x + w // 2, cy), radius, 3)
+                pg.draw.circle(self.s, (34, 43, 57), (x + w // 2, cy), int(13 + abs(math.sin(beat * math.pi)) * 6))
+
+    def stage_character(self, who, x, y, beat, lane=None):
+        target = self.s
+        sprite = pg.Surface((320, 310), pg.SRCALPHA)
+        self.s = sprite
+        try:
+            self.character(who, 160, 299, beat, lane)
+        finally:
+            self.s = target
+        scaled = pg.transform.smoothscale(sprite, (432, 419))
+        target.blit(scaled, scaled.get_rect(midbottom=(x, y)))
 
     def character(self, who, x, y, beat, lane=None):
         bob = int(math.sin(beat * math.tau) * 5)

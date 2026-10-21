@@ -1,0 +1,6 @@
+[
+  {"id":"headache", "title":"Headache", "artist":"atsuover", "bpm":120, "normal":"headache.json", "easy":"headache-easy.json", "week":"GARCELLO / 01"},
+  {"id":"nerves", "title":"Nerves", "artist":"atsuover", "bpm":100, "normal":"nerves.json", "easy":"nerves-easy.json", "week":"GARCELLO / 02"},
+  {"id":"release", "title":"Release", "artist":"atsuover", "bpm":120, "normal":"release.json", "easy":"release-easy.json", "week":"GARCELLO / 03"},
+  {"id":"demo", "title":"Primeiro encontro", "artist":"Rap with Friends", "bpm":112, "normal":"primeiro_encontro.json", "easy":"primeiro_encontro.json", "week":"DEMO ORIGINAL"}
+]
