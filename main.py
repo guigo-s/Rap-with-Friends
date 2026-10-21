@@ -449,17 +449,10 @@ class Game:
         progress = max(0, min(1, t / self.duration))
         pg.draw.rect(self.canvas, LIME, (0, 60, int(1280 * progress), 4))
         d.panel((0, 627, 1280, 93), (12, 19, 29), 0)
-        d.text("BYTE", 15, CORAL, (316, 652), "midright", True)
-        d.text("NOVA", 15, LIME, (965, 652), "midleft", True)
-        d.panel((339, 638, 602, 28), INK, 5)
-        d.panel((345, 644, 590, 16), CORAL, 3)
-        boundary = 345 + int((1 - session.health) * 590)
-        if session.health > 0:
-            d.panel((boundary, 644, max(1, 935 - boundary), 16), LIME, 3)
-        icon_anchor = max(390, min(880, boundary))
-        d.health_icon("opponent", icon_anchor - 31, 651, 1 - session.health, beat)
-        d.health_icon("player", icon_anchor + 31, 651, session.health, beat)
-        d.text(f"PONTOS {session.score:06d}   /   COMBO {session.combo}   /   PRECISÃO {session.accuracy:05.1f}%   /   FALHAS {session.misses}", 20, PAPER, (640, 692), "center", True)
+        d.text("BYTE", 15, CORAL, (215, 642), "midright", True)
+        d.text("NOVA", 15, LIME, (1065, 642), "midleft", True)
+        d.health_bar(session.health, beat)
+        d.text(f"PONTOS {session.score:06d}   /   COMBO {session.combo}   /   PRECISÃO {session.accuracy:05.1f}%   /   FALHAS {session.misses}", 20, PAPER, (640, 705), "center", True)
         if self.muted or not self.audio_ok:
             d.text("SEM SOM [M]" if self.audio_ok else "SEM DISPOSITIVO DE ÁUDIO", 14, CORAL, (640, 610), "center")
 

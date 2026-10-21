@@ -11,6 +11,9 @@ LIME = (212, 246, 98)
 CYAN = (111, 218, 230)
 PURPLE = (185, 159, 248)
 LANES = ((255, 247, 205), (216, 208, 255), (72, 245, 218), (255, 111, 185))
+HEALTH_RED = (255, 0, 0)
+HEALTH_GREEN = (102, 255, 51)
+HEALTH_ICON_SIZE = 92
 
 
 class Painter:
@@ -116,17 +119,33 @@ class Painter:
         state = "losing" if health <= 0.25 else "normal"
         art = self.icons.get((who, state), self.icons.get((who, "normal")))
         if art:
-            size = round(52 * scale)
+            size = round(HEALTH_ICON_SIZE * scale)
             factor = size / max(art.get_size())
             scaled = pg.transform.smoothscale(art, (max(1, int(art.get_width() * factor)), max(1, int(art.get_height() * factor))))
             self.s.blit(scaled, scaled.get_rect(center=(round(x), round(y))))
         else:
             color = LIME if who == "player" else CORAL
-            pg.draw.circle(self.s, INK, (x, y), round(20 * scale))
-            pg.draw.circle(self.s, color, (x, y), round(16 * scale))
+            pg.draw.circle(self.s, INK, (x, y), round(40 * scale))
+            pg.draw.circle(self.s, color, (x, y), round(34 * scale))
             for dx in (-5, 5):
-                pg.draw.circle(self.s, INK, (x + round(dx * scale), y - round(3 * scale)), 2)
-            pg.draw.line(self.s, INK, (x - round(5 * scale), y + round(6 * scale)), (x + round(5 * scale), y + round(6 * scale)), 2)
+                pg.draw.circle(self.s, INK, (x + round(dx * 2 * scale), y - round(6 * scale)), 3)
+            pg.draw.line(self.s, INK, (x - round(10 * scale), y + round(12 * scale)), (x + round(10 * scale), y + round(12 * scale)), 3)
+
+    def health_bar(self, health, beat):
+        """Square black frame and the reference's red/lime tug-of-war fill."""
+        health = max(0.0, min(1.0, health))
+        frame = pg.Rect(330, 628, 620, 28)
+        fill = frame.inflate(-12, -12)
+        pg.draw.rect(self.s, (0, 0, 0), frame)
+        pg.draw.rect(self.s, HEALTH_RED, fill)
+        green_width = round(fill.width * health)
+        boundary = fill.right - green_width
+        if green_width:
+            pg.draw.rect(self.s, HEALTH_GREEN, (boundary, fill.y, green_width, fill.height))
+        # Keep the enlarged heads visible even at either end of the bar.
+        anchor = max(fill.left, min(fill.right, boundary))
+        self.health_icon("opponent", anchor - 56, 637, 1 - health, beat)
+        self.health_icon("player", anchor + 56, 637, health, beat)
 
     def background(self, t):
         self.s.fill(INK)

@@ -56,7 +56,7 @@ def main():
                 game.update(origin + 44 + index * 0.05)
                 game.session.health = 0.18
                 game.render()
-                hud = game.canvas.subsurface(pg.Rect(300, 619, 700, 101))
+                hud = game.canvas.subsurface(pg.Rect(200, 570, 880, 150))
                 frames.append(Image.frombytes("RGB", hud.get_size(), pg.image.tobytes(hud, "RGB")))
             path = args.output / "health-pulse.gif"
             frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, disposal=2)

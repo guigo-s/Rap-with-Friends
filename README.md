@@ -34,7 +34,7 @@ Capturas automáticas da versão com as artes da equipa (corpos ainda provisóri
 
 [Print de Nerves](docs/previews/gameplay-nerves.png) · [Print de Release](docs/previews/gameplay-release.png)
 
-Os dois ícones da barra de vida aumentam na batida e regressam suavemente ao tamanho normal. O efeito usa o tempo da música e o BPM, acompanha a pausa e funciona tanto com a arte da equipa como com os ícones provisórios.
+Os dois ícones da barra de vida têm 92 px de tamanho base e aumentam 20% na batida, regressando suavemente ao tamanho normal. A barra usa contorno preto com cantos retos, vermelho `#ff0000` para o adversário e verde `#66ff33` para o jogador, conforme a referência visual. Os ícones acompanham a divisão das cores. O efeito usa o tempo da música e o BPM, acompanha a pausa e funciona tanto com a arte da equipa como com os ícones provisórios.
 
 ![Pulsação dos ícones a 120 BPM](docs/previews/health-pulse.gif)
 
