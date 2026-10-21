@@ -26,6 +26,18 @@ Fecha o jogo antes de atualizar. A atualização é preparada e verificada antes
 
 O `CONFIGURAR.bat` já aponta para `guigo-s/Rap-with-Friends`, no ramo `main`. Tanto o ficheiro do código-fonte como o publicado em Releases dispensam a introdução do endereço.
 
+## Prints da gameplay
+
+Capturas automáticas da versão com as artes da equipa (corpos ainda provisórios):
+
+![Headache](docs/previews/gameplay-headache.png)
+
+[Print de Nerves](docs/previews/gameplay-nerves.png) · [Print de Release](docs/previews/gameplay-release.png)
+
+Os dois ícones da barra de vida aumentam na batida e regressam suavemente ao tamanho normal. O efeito usa o tempo da música e o BPM, acompanha a pausa e funciona tanto com a arte da equipa como com os ícones provisórios.
+
+![Pulsação dos ícones a 120 BPM](docs/previews/health-pulse.gif)
+
 ## Controlos
 
 - **Setas ou A/S/W/D:** esquerda, baixo, cima e direita.

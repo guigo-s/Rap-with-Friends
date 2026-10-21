@@ -2,6 +2,14 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Ícones pulsando e prints — 21/10/2026
+
+Código: `702f914f68e7dc63359708cc845660e83f8deb33`. O [workflow Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39635644062) passou com **19 testes**, 16 batalhas automáticas e exportação de três prints PNG de 1280 × 720 e um GIF da barra de vida.
+
+Ambos os ícones pulsam no início de cada beat, com retorno suave, usando o relógio da música. O efeito também funciona nos ícones provisórios e fica congelado quando o jogo é pausado. O posicionamento mantém espaço entre os dois ícones mesmo nos extremos da energia. O teste de desenho verifica que o tamanho máximo coincide com beats inteiros e diminui entre eles.
+
+Os prints são gerados pelo próprio jogo em partidas simuladas; o GIF é silencioso e tem um ciclo de 500 ms (120 BPM). Os ficheiros estão em `docs/previews`. Pillow é usado apenas pela ferramenta de exportação no CI; não é uma dependência extra para jogar.
+
 ## Artes da equipa e sprites — 21/10/2026
 
 Código: `21d9c0769fa8c0a415ff5bc1627abb1386253b2b`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39634115704) passou: **18 testes**, 16 batalhas automáticas e capturas incluindo energia baixa.
