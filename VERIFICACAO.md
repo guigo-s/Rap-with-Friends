@@ -2,7 +2,21 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
-## Validação em Windows
+## Versão com cenário e músicas Garcello — 21/10/2026
+
+Código validado: `3849c1b998064077abbc5673a41704f574024015`.
+
+O [teste Windows desta atualização](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39628406899) passou: **15 testes**, leitura dos três áudios OGG e da demo, **16 batalhas automáticas** (acertos perfeitos e sem acertos, nas quatro músicas e duas dificuldades), sustains, pausa, seleção e geração de oito capturas. A publicação automática do instalador também passou.
+
+A batalha agora tem um cenário comum, adversário à esquerda, jogador à direita, quatro setas por lado e barra de energia partilhada. Os mapas de Headache, Nerves e Release preservam os tempos e os lados dos JSON FNF, incluindo notas de segurar; a arte dos personagens continua provisória. Os conteúdos do mod estão creditados em CREDITOS.md.
+
+O teste Windows detetou que os OGG iniciais incluíam a capa dos MP3 como vídeo Theora. Os ficheiros foram corrigidos para conter apenas áudio Vorbis e foi acrescentado um teste de regressão do cabeçalho. Também foi verificada a orientação visual das setas esquerda/direita. Os ficheiros atuais passam no leitor Pygame em Windows.
+
+Os testes gráficos usam SDL dummy: continuam a ser necessários testes presenciais de som, latência e teclado no computador da escola.
+
+## Histórico da primeira versão
+
+## Validação em Windows da primeira versão
 
 O [workflow Testar Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39484508301) passou para o commit `f503ba3cc2d77424ca0925a7cb5ac9813c32e761`:
 
