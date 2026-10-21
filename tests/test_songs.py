@@ -9,6 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SongTests(unittest.TestCase):
+    def test_ogg_starts_with_vorbis_audio_not_an_embedded_cover_video(self):
+        for name in ("headache", "nerves", "release"):
+            with self.subTest(song=name), (ROOT / "assets/music" / f"{name}.ogg").open("rb") as audio:
+                header = audio.read(27)
+                self.assertEqual(header[:4], b"OggS")
+                audio.read(header[26])  # Ogg page segment table.
+                self.assertEqual(audio.read(7), b"\x01vorbis")
+
     def test_catalog_audio_and_charts_are_complete(self):
         catalog = json.loads((ROOT / "charts/catalog.json").read_text())
         self.assertEqual([s["id"] for s in catalog[:3]], ["headache", "nerves", "release"])
