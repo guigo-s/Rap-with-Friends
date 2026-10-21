@@ -456,8 +456,9 @@ class Game:
         boundary = 345 + int((1 - session.health) * 590)
         if session.health > 0:
             d.panel((boundary, 644, max(1, 935 - boundary), 16), LIME, 3)
-        d.health_icon("opponent", max(365, min(905, boundary - 24)), 651, 1 - session.health, beat)
-        d.health_icon("player", max(390, min(930, boundary + 24)), 651, session.health, beat)
+        icon_anchor = max(390, min(880, boundary))
+        d.health_icon("opponent", icon_anchor - 31, 651, 1 - session.health, beat)
+        d.health_icon("player", icon_anchor + 31, 651, session.health, beat)
         d.text(f"PONTOS {session.score:06d}   /   COMBO {session.combo}   /   PRECISÃO {session.accuracy:05.1f}%   /   FALHAS {session.misses}", 20, PAPER, (640, 692), "center", True)
         if self.muted or not self.audio_ok:
             d.text("SEM SOM [M]" if self.audio_ok else "SEM DISPOSITIVO DE ÁUDIO", 14, CORAL, (640, 610), "center")
