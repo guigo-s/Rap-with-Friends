@@ -40,7 +40,6 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     game = Game(testing=True)
-    game.audio_ok = False
     exported = []
     try:
         for song_id, timestamp, health in (("headache", 44.2, 0.65), ("nerves", 33.7, 0.18), ("release", 67.2, 0.8)):
