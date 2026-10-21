@@ -70,7 +70,21 @@ jobs:
           if ($LASTEXITCODE -eq 0) { throw 'Deveria ter rejeitado o pacote incompleto' }
           if ((Get-FileHash "$root/app/main.py").Hash -ne $before) { throw 'Alterou a versao anterior' }
           exit 0
+      - name: Exportar prints e demonstracao da barra de vida
+        shell: powershell
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          $root = "$env:RUNNER_TEMP/Rap with Friends"
+          $python = "$root/runtime/python.exe"
+          & $python -m pip install --disable-pip-version-check --target "$env:RUNNER_TEMP/preview-tools" pillow==11.3.0
+          if ($LASTEXITCODE -ne 0) { throw 'Dependencia de exportacao falhou' }
+          & $python "$root/app/tools/export_previews.py" --output "$env:RUNNER_TEMP/previews" --pillow-dir "$env:RUNNER_TEMP/preview-tools" --emit-base64
+          if ($LASTEXITCODE -ne 0) { throw 'Exportacao de previews falhou' }
       - uses: actions/upload-artifact@v4
         with:
           name: capturas-windows
-          path: ${{ runner.temp }}/*.png
+          path: |
+            ${{ runner.temp }}/*.png
+            ${{ runner.temp }}/previews/*

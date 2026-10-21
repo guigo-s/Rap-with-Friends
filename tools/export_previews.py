@@ -1,0 +1,78 @@
+"""Render actual gameplay snapshots and a silent HUD animation for sharing."""
+import argparse
+import base64
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from main import Game, pg
+
+
+def prepare(game, song_id, timestamp, health=None):
+    game.song_index = next(i for i, song in enumerate(game.catalog) if song["id"] == song_id)
+    game.easy = False
+    game.start()
+    if game.state != "play":
+        raise RuntimeError(game.notice)
+    origin = game.origin
+    game.update(origin)
+    game.pressed_keys = {pg.K_LEFT, pg.K_DOWN, pg.K_UP, pg.K_RIGHT}
+    keys = (pg.K_LEFT, pg.K_DOWN, pg.K_UP, pg.K_RIGHT)
+    for note in game.session.notes:
+        if note.time > timestamp:
+            break
+        if note.side == "player":
+            game.update(origin + note.time)
+            game.event(pg.event.Event(pg.KEYDOWN, key=keys[note.lane]))
+    game.update(origin + timestamp)
+    if health is not None:
+        game.session.health = health
+    game.render()
+    return origin
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--pillow-dir", type=Path)
+    parser.add_argument("--emit-base64", action="store_true")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    game = Game(testing=True)
+    game.audio_ok = False
+    exported = []
+    try:
+        for song_id, timestamp, health in (("headache", 44.2, 0.65), ("nerves", 33.7, 0.18), ("release", 67.2, 0.8)):
+            prepare(game, song_id, timestamp, health)
+            path = args.output / f"gameplay-{song_id}.png"
+            pg.image.save(game.canvas, str(path))
+            exported.append(path)
+        if args.pillow_dir:
+            sys.path.insert(0, str(args.pillow_dir))
+            from PIL import Image
+            origin = prepare(game, "headache", 44, 0.18)
+            frames = []
+            for index in range(10):
+                game.update(origin + 44 + index * 0.05)
+                game.session.health = 0.18
+                game.render()
+                hud = game.canvas.subsurface(pg.Rect(300, 619, 700, 101))
+                frames.append(Image.frombytes("RGB", hud.get_size(), pg.image.tobytes(hud, "RGB")))
+            path = args.output / "health-pulse.gif"
+            frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, disposal=2)
+            exported.append(path)
+        for path in exported:
+            print(f"Preview: {path.name} ({path.stat().st_size} bytes)")
+            if args.emit_base64:
+                data = base64.b64encode(path.read_bytes()).decode("ascii")
+                chunks = [data[i:i + 7000] for i in range(0, len(data), 7000)]
+                for index, chunk in enumerate(chunks):
+                    print(f"RWF_PREVIEW|{path.name}|{index}|{len(chunks)}|{chunk}")
+    finally:
+        game.stop_music()
+        pg.quit()
+
+
+if __name__ == "__main__":
+    main()

@@ -109,20 +109,24 @@ class Painter:
             pg.draw.polygon(self.s, INK, vertices, 2)
 
     def health_icon(self, who, x, y, health, beat):
+        # A sharp pop on the downbeat, then a smooth return during that beat.
+        pulse = math.exp(-10 * (beat - math.floor(beat)))
+        scale = 1 + 0.2 * pulse
+        y -= round(3 * pulse)
         state = "losing" if health <= 0.25 else "normal"
         art = self.icons.get((who, state), self.icons.get((who, "normal")))
         if art:
-            size = int(52 + max(0, math.sin(beat * math.tau)) * 5)
+            size = round(52 * scale)
             factor = size / max(art.get_size())
             scaled = pg.transform.smoothscale(art, (max(1, int(art.get_width() * factor)), max(1, int(art.get_height() * factor))))
             self.s.blit(scaled, scaled.get_rect(center=(round(x), round(y))))
         else:
             color = LIME if who == "player" else CORAL
-            pg.draw.circle(self.s, INK, (x, y), 20)
-            pg.draw.circle(self.s, color, (x, y), 16)
+            pg.draw.circle(self.s, INK, (x, y), round(20 * scale))
+            pg.draw.circle(self.s, color, (x, y), round(16 * scale))
             for dx in (-5, 5):
-                pg.draw.circle(self.s, INK, (x + dx, y - 3), 2)
-            pg.draw.line(self.s, INK, (x - 5, y + 6), (x + 5, y + 6), 2)
+                pg.draw.circle(self.s, INK, (x + round(dx * scale), y - round(3 * scale)), 2)
+            pg.draw.line(self.s, INK, (x - round(5 * scale), y + round(6 * scale)), (x + round(5 * scale), y + round(6 * scale)), 2)
 
     def background(self, t):
         self.s.fill(INK)

@@ -6,6 +6,20 @@ import tempfile
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
 class ArrowRenderingTests(unittest.TestCase):
+    def test_both_health_icons_pop_on_the_beat_and_relax_between_beats(self):
+        import pygame
+        from rapfriends.visuals import Painter
+        canvas = pygame.Surface((128, 128), pygame.SRCALPHA)
+        painter = Painter(canvas, Path(__file__).resolve().parents[1])
+        for who, health in (("opponent", 0.8), ("player", 0.1), ("player", 0.8)):
+            widths = []
+            for beat in (0, 0.5, 1):
+                canvas.fill((0, 0, 0, 0))
+                painter.health_icon(who, 64, 64, health, beat)
+                widths.append(canvas.get_bounding_rect().width)
+            self.assertGreater(widths[0], widths[1])
+            self.assertEqual(widths[0], widths[2])
+
     def test_left_and_right_arrowheads_match_the_controls(self):
         import pygame
         from rapfriends.visuals import Painter
