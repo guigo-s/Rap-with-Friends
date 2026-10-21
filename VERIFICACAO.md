@@ -2,6 +2,14 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Artes da equipa e sprites — 21/10/2026
+
+Código: `21d9c0769fa8c0a415ff5bc1627abb1386253b2b`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39634115704) passou: **18 testes**, 16 batalhas automáticas e capturas incluindo energia baixa.
+
+Foram integrados os JPG originais das quatro setas, com amarelo/esquerda, roxo/baixo, azul/cima e vermelho/direita, e o ícone do jogador com olhos em espiral para energia até 25%. Os originais não são modificados: orientação, corte de enquadramento do rosto e transparência do preto exterior são tratados em texturas durante a renderização. Os testes verificam a paleta, orientação, transparência, preservação de detalhes pretos internos e carregamento de poses animadas.
+
+O jogo aceita poses PNG estáticas e pastas de quadros numerados, com fallback para idle. As instruções para a artista estão em GUIA-DA-ARTISTA.md. O sprite de corpo inteiro e o ícone de expressão normal ainda dependem das artes da equipa.
+
 ## Versão com cenário e músicas Garcello — 21/10/2026
 
 Código validado: `3849c1b998064077abbc5673a41704f574024015`.
