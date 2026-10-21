@@ -2,6 +2,12 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Barra de vida da referência e ícones maiores — 21/10/2026
+
+Código: `dcc6e95d3a75ac6a94d4011685182117ff615c13`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39641705714) passou com 19 testes, 16 batalhas automáticas, instalação e capturas reais do jogo.
+
+A barra tem contorno preto de cantos retos, vermelho `#ff0000` no lado do adversário e verde `#66ff33` no lado do jogador. Os ícones passaram de 52 para 92 px e mantêm a pulsação de 20% na batida, acompanhando a divisão das cores. A pontuação foi reposicionada abaixo dos ícones. Os prints e o GIF em `docs/previews` foram gerados novamente pelo jogo nesta versão. Os corpos dos personagens continuam provisórios até a chegada das referências completas da artista.
+
 ## Ícones pulsando e prints — 21/10/2026
 
 Código: `702f914f68e7dc63359708cc845660e83f8deb33`. O [workflow Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39635644062) passou com **19 testes**, 16 batalhas automáticas e exportação de três prints PNG de 1280 × 720 e um GIF da barra de vida.
