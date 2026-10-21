@@ -42,7 +42,7 @@ class Painter:
 
     def arrow(self, x, y, lane, color, scale=1.0, outline=False):
         points = [(-10, 23), (10, 23), (10, 0), (23, 0), (0, -24), (-23, 0), (-10, 0)]
-        angle = (math.pi / 2, math.pi, 0, -math.pi / 2)[lane]
+        angle = (-math.pi / 2, math.pi, 0, math.pi / 2)[lane]
         c, s = math.cos(angle), math.sin(angle)
         vertices = [(round(x + (px * c - py * s) * scale), round(y + (px * s + py * c) * scale)) for px, py in points]
         pg.draw.polygon(self.s, color, vertices, 3 if outline else 0)
