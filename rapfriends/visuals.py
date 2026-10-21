@@ -1,5 +1,6 @@
 """Desenhos originais provisórios; PNGs da equipa podem substituí-los."""
 import math
+import json
 import pygame as pg
 
 INK = (20, 23, 34)
@@ -9,7 +10,7 @@ CORAL = (255, 109, 95)
 LIME = (212, 246, 98)
 CYAN = (111, 218, 230)
 PURPLE = (185, 159, 248)
-LANES = (PURPLE, CYAN, LIME, CORAL)
+LANES = ((255, 247, 205), (216, 208, 255), (72, 245, 218), (255, 111, 185))
 
 
 class Painter:
@@ -18,13 +19,55 @@ class Painter:
         self.fonts = {}
         self.sprites = {}
         self.stages = {}
+        self.arrow_images = {}
+        self.arrow_cache = {}
+        self.icons = {}
+        self.animation_state = {}
+        skin_path = root / "assets" / "ui" / "skin.json"
+        if skin_path.exists():
+            skin = json.loads(skin_path.read_text(encoding="utf-8"))
+            folder = skin_path.parent
+            for lane, entry in enumerate(skin.get("arrows", [])[:4]):
+                art = self.load_art(folder / entry["file"], entry.get("crop"), skin)
+                self.arrow_images[lane] = pg.transform.rotate(art, entry.get("rotation", 0))
+            for who, states in skin.get("icons", {}).items():
+                for state, entry in states.items():
+                    self.icons[who, state] = self.load_art(folder / entry["file"], entry.get("crop"), skin)
         for who in ("player", "opponent"):
             for state in ("idle", "left", "down", "up", "right"):
-                path = root / "assets" / "characters" / who / f"{state}.png"
-                if path.exists():
-                    sprite = pg.image.load(str(path)).convert_alpha()
+                folder = root / "assets" / "characters" / who
+                frames = sorted((folder / state).glob("*.png"))
+                if not frames and (folder / f"{state}.png").exists():
+                    frames = [folder / f"{state}.png"]
+                loaded = []
+                for path in frames:
+                    sprite = pg.image.load(str(path))
                     sprite = pg.transform.smoothscale_by(sprite, min(245 / sprite.get_width(), 270 / sprite.get_height()))
-                    self.sprites[who, state] = sprite
+                    loaded.append(sprite)
+                if loaded:
+                    self.sprites[who, state] = loaded
+
+    @staticmethod
+    def load_art(path, crop, skin):
+        """Prepare a render texture; the artist's original file stays untouched."""
+        source = pg.image.load(str(path))
+        if crop:
+            source = source.subsurface(pg.Rect(crop)).copy()
+        art = pg.Surface(source.get_size(), pg.SRCALPHA)
+        art.blit(source, (0, 0))
+        if path.suffix.lower() in (".jpg", ".jpeg") and skin.get("background") == "edge-black":
+            threshold = int(skin.get("black_threshold", 22))
+            near_black = pg.mask.from_threshold(art, (0, 0, 0, 255), (threshold, threshold, threshold, 255))
+            background = pg.Mask(art.get_size())
+            w, h = art.get_size()
+            # Edge-connected background only: black eyes and interior lines survive.
+            for point in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+                if near_black.get_at(point) and not background.get_at(point):
+                    background.draw(near_black.connected_component(point), (0, 0))
+            alpha = background.to_surface(setcolor=(255, 255, 255, 0), unsetcolor=(255, 255, 255, 255))
+            art.blit(alpha, (0, 0), special_flags=pg.BLEND_RGBA_MULT)
+        bounds = art.get_bounding_rect(min_alpha=1)
+        return art.subsurface(bounds).copy() if bounds.width and bounds.height else art
 
     def text(self, value, size, color, pos, anchor="topleft", bold=False):
         key = (size, bold)
@@ -41,6 +84,22 @@ class Painter:
             pg.draw.rect(self.s, border, rect, 1, border_radius=radius)
 
     def arrow(self, x, y, lane, color, scale=1.0, outline=False):
+        if lane in self.arrow_images:
+            size = max(8, round(56 * scale))
+            key = (lane, size, outline)
+            if key not in self.arrow_cache:
+                source = self.arrow_images[lane]
+                factor = (size - 4) / max(source.get_size())
+                art = pg.transform.smoothscale(source, (max(1, round(source.get_width() * factor)), max(1, round(source.get_height() * factor))))
+                tile = pg.Surface((size, size), pg.SRCALPHA)
+                tile.blit(art, art.get_rect(center=(size // 2, size // 2)))
+                if outline:
+                    tile = pg.transform.grayscale(tile)
+                    tile.set_alpha(135)
+                self.arrow_cache[key] = tile
+            tile = self.arrow_cache[key]
+            self.s.blit(tile, tile.get_rect(center=(round(x), round(y))))
+            return
         points = [(-10, 23), (10, 23), (10, 0), (23, 0), (0, -24), (-23, 0), (-10, 0)]
         angle = (-math.pi / 2, math.pi, 0, math.pi / 2)[lane]
         c, s = math.cos(angle), math.sin(angle)
@@ -48,6 +107,22 @@ class Painter:
         pg.draw.polygon(self.s, color, vertices, 3 if outline else 0)
         if not outline:
             pg.draw.polygon(self.s, INK, vertices, 2)
+
+    def health_icon(self, who, x, y, health, beat):
+        state = "losing" if health <= 0.25 else "normal"
+        art = self.icons.get((who, state), self.icons.get((who, "normal")))
+        if art:
+            size = int(52 + max(0, math.sin(beat * math.tau)) * 5)
+            factor = size / max(art.get_size())
+            scaled = pg.transform.smoothscale(art, (max(1, int(art.get_width() * factor)), max(1, int(art.get_height() * factor))))
+            self.s.blit(scaled, scaled.get_rect(center=(round(x), round(y))))
+        else:
+            color = LIME if who == "player" else CORAL
+            pg.draw.circle(self.s, INK, (x, y), 20)
+            pg.draw.circle(self.s, color, (x, y), 16)
+            for dx in (-5, 5):
+                pg.draw.circle(self.s, INK, (x + dx, y - 3), 2)
+            pg.draw.line(self.s, INK, (x - 5, y + 6), (x + 5, y + 6), 2)
 
     def background(self, t):
         self.s.fill(INK)
@@ -123,8 +198,15 @@ class Painter:
     def character(self, who, x, y, beat, lane=None):
         bob = int(math.sin(beat * math.tau) * 5)
         state = ("left", "down", "up", "right")[lane] if lane is not None else "idle"
-        sprite = self.sprites.get((who, state), self.sprites.get((who, "idle")))
-        if sprite:
+        actual = state if (who, state) in self.sprites else "idle"
+        frames = self.sprites.get((who, actual))
+        if frames:
+            previous, start = self.animation_state.get(who, (None, beat))
+            if previous != actual or beat < start:
+                start = beat
+            self.animation_state[who] = (actual, start)
+            index = int(max(0, beat - start) * (4 if actual == "idle" else 6)) % len(frames)
+            sprite = frames[index]
             self.s.blit(sprite, sprite.get_rect(midbottom=(x, y + bob)))
             return
         # Original mascots: a speaker robot and a student with headphones.

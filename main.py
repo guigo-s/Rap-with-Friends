@@ -456,8 +456,8 @@ class Game:
         boundary = 345 + int((1 - session.health) * 590)
         if session.health > 0:
             d.panel((boundary, 644, max(1, 935 - boundary), 16), LIME, 3)
-        pg.draw.circle(self.canvas, INK, (boundary, 651), 20)
-        pg.draw.circle(self.canvas, PAPER, (boundary, 651), 14)
+        d.health_icon("opponent", max(365, min(905, boundary - 24)), 651, 1 - session.health, beat)
+        d.health_icon("player", max(390, min(930, boundary + 24)), 651, session.health, beat)
         d.text(f"PONTOS {session.score:06d}   /   COMBO {session.combo}   /   PRECISÃO {session.accuracy:05.1f}%   /   FALHAS {session.misses}", 20, PAPER, (640, 692), "center", True)
         if self.muted or not self.audio_ok:
             d.text("SEM SOM [M]" if self.audio_ok else "SEM DISPOSITIVO DE ÁUDIO", 14, CORAL, (640, 610), "center")
@@ -573,6 +573,7 @@ def main():
     parser.add_argument("--screenshot", type=Path)
     parser.add_argument("--screen", choices=("menu", "songs", "play", "help", "result"), default="menu")
     parser.add_argument("--song", choices=("headache", "nerves", "release", "demo"), default="headache")
+    parser.add_argument("--preview-health", type=float, default=0.6, help="Energia apenas para capturas de desenvolvimento")
     args = parser.parse_args()
     game = Game(testing=args.smoke_test or args.screenshot is not None)
     game.song_index = next(i for i, song in enumerate(game.catalog) if song["id"] == args.song)
@@ -585,6 +586,7 @@ def main():
                 game.finish()
             else:
                 game.song_time = 12.8
+                game.session.health = max(0.0, min(1.0, args.preview_health))
         else:
             game.state = args.screen
         game.render()

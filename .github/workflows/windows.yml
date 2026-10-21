@@ -59,6 +59,8 @@ jobs:
             & $python "$root/app/main.py" --screenshot "$env:RUNNER_TEMP/play-$song.png" --screen play --song $song
             if ($LASTEXITCODE -ne 0) { throw "Captura $song falhou" }
           }
+          & $python "$root/app/main.py" --screenshot "$env:RUNNER_TEMP/play-low-health.png" --screen play --preview-health 0.1
+          if ($LASTEXITCODE -ne 0) { throw 'Captura de energia baixa falhou' }
       - name: Confirmar que uma instalacao invalida preserva o jogo
         shell: powershell
         run: |

@@ -63,7 +63,7 @@ assets/characters/opponent/up.png
 assets/characters/opponent/right.png
 ```
 
-Recomenda-se desenhar cada pose numa tela de 512 × 512 px, mantendo os pés e a escala consistentes. O programa preserva a proporção e encaixa cada PNG numa área de 245 × 270 px. A pose da direção aparece durante cerca de 220 ms. Se uma pose faltar, usa `idle.png`; sem imagens, desenha o personagem provisório. Esta primeira versão usa poses estáticas com movimento rítmico, não folhas de sprites animadas.
+Recomenda-se desenhar cada pose numa tela de 512 × 512 px, mantendo os pés e a escala consistentes. O programa preserva a proporção e encaixa cada PNG numa área de 245 × 270 px. A pose da direção aparece durante cerca de 220 ms. Se uma pose faltar, usa `idle.png`; sem imagens, desenha o personagem provisório. Para animar, pode usar uma pasta por pose com PNGs numerados (`idle/01.png`, `idle/02.png`, etc.). O [guia da artista](GUIA-DA-ARTISTA.md) mostra o processo, começando por um único desenho de corpo inteiro.
 
 Para mudar nomes, pesquisa `BYTE` e `NOVA` em `main.py`. Os desenhos provisórios estão em `rapfriends/visuals.py`.
 

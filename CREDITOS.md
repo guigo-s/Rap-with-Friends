@@ -11,6 +11,8 @@ As músicas e os mapas do mod pertencem aos respetivos autores e **não estão a
 
 ## Rap with Friends
 
+Setas amarelo/roxo/azul/vermelho e rosto do jogador com olhos em espiral: arte fornecida pela artista da equipa da escola. Os JPG originais são preservados em `assets/ui`; a autoria e os direitos destas artes continuam a pertencer à artista.
+
 Código Python, cenário desenhado pelo programa, personagens provisórios Byte/Nova e instrumental de demonstração “Primeiro encontro”: conteúdo original deste projeto, sob a licença MIT em `LICENSE`.
 
 Os desenhos provisórios não são os sprites do Garcello ou do Boyfriend. As pastas `assets/characters/opponent` e `assets/characters/player` continuam disponíveis para integrar a arte da equipa da escola.

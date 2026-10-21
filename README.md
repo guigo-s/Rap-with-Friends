@@ -41,6 +41,8 @@ O modo fácil usa o mapa fácil do mod com velocidade de deslocação inferior; 
 
 Consulta [LEIA-ME.md](LEIA-ME.md) para executar a partir do código, integrar os PNGs da artista e editar a música e o mapa de notas. Para fazer alterações, trabalha numa cópia do repositório, não dentro de `app`: uma atualização substitui essa pasta. A versão anterior só fica guardada até à atualização seguinte.
 
+As setas da artista já estão integradas: **amarelo/esquerda, roxo/baixo, azul/cima e vermelho/direita**. O rosto com olhos em espiral aparece quando o jogador tem pouca energia. O [guia da artista](GUIA-DA-ARTISTA.md) explica como começar com um único desenho de corpo inteiro, passar a cinco poses e, depois, acrescentar quadros de animação. O jogo aceita tanto poses estáticas como pastas com PNGs numerados.
+
 ## Publicar o instalador no GitHub
 
 O repositório pode ser **público ou privado**. Num repositório privado, só quem tiver acesso consegue instalar e atualizar; o instalador pede autenticação. Publica todos estes ficheiros no ramo `main` e ativa GitHub Actions.

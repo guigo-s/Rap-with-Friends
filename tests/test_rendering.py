@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
@@ -9,10 +10,64 @@ class ArrowRenderingTests(unittest.TestCase):
         import pygame
         from rapfriends.visuals import Painter
         canvas = pygame.Surface((96, 96))
-        painter = Painter(canvas, Path(__file__).resolve().parents[1])
+        with tempfile.TemporaryDirectory() as folder:
+            painter = Painter(canvas, Path(folder))
         color = (212, 246, 98)
         for lane, head_x, stem_x in ((0, 43, 53), (3, 53, 43)):
             canvas.fill((0, 0, 0))
             painter.arrow(48, 48, lane, color)
             self.assertEqual(tuple(canvas.get_at((head_x, 63)))[:3], color)
             self.assertEqual(tuple(canvas.get_at((stem_x, 63)))[:3], (0, 0, 0))
+
+    def test_artist_skin_rotation_transparency_and_palette(self):
+        import pygame
+        from rapfriends.visuals import Painter, LANES
+        painter = Painter(pygame.Surface((128, 128)), Path(__file__).resolve().parents[1])
+        self.assertEqual(set(painter.arrow_images), set(range(4)))
+        for lane, art in painter.arrow_images.items():
+            w, h = art.get_size()
+            self.assertEqual(w > h, lane in (0, 3))
+            center = art.get_at((w // 2, h // 2))
+            for value, expected in zip(center[:3], LANES[lane]):
+                self.assertLess(abs(value - expected), 35)
+            painter.s.fill((0, 0, 0))
+            painter.arrow(64, 64, lane, LANES[lane])
+            self.assertEqual(tuple(painter.s.get_at((37, 37)))[:3], (0, 0, 0))
+        self.assertIn(("player", "losing"), painter.icons)
+        painter.health_icon("player", 64, 64, 0.1, 0)
+
+    def test_background_key_preserves_enclosed_black_details(self):
+        import pygame
+        from rapfriends.visuals import Painter
+        with tempfile.TemporaryDirectory() as folder:
+            image = pygame.Surface((40, 40), pygame.SRCALPHA)
+            image.fill((0, 0, 0, 255))
+            pygame.draw.rect(image, (220, 120, 100, 255), (5, 5, 30, 30))
+            pygame.draw.circle(image, (0, 0, 0, 255), (20, 20), 4)
+            path = Path(folder) / "icon.jpg"
+            pygame.image.save(image, str(path))
+            art = Painter.load_art(path, None, {"background": "edge-black", "black_threshold": 22})
+            self.assertLess(art.get_width(), 40)
+            center = art.get_at((art.get_width() // 2, art.get_height() // 2))
+            self.assertEqual(center.a, 255)
+            self.assertLess(max(center[:3]), 20)
+
+    def test_character_uses_frame_folder_and_static_pose_fallback(self):
+        import pygame
+        from rapfriends.visuals import Painter
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            idle = root / "assets/characters/player/idle"
+            idle.mkdir(parents=True)
+            for number, color in ((1, (255, 0, 0, 255)), (2, (0, 255, 0, 255))):
+                frame = pygame.Surface((64, 64), pygame.SRCALPHA)
+                frame.fill(color)
+                pygame.image.save(frame, str(idle / f"{number:02d}.png"))
+            canvas = pygame.Surface((320, 320))
+            painter = Painter(canvas, root)
+            painter.character("player", 160, 299, 0)
+            self.assertEqual(tuple(canvas.get_at((160, 200)))[:3], (255, 0, 0))
+            painter.character("player", 160, 299, 0.3)
+            self.assertEqual(tuple(canvas.get_at((160, 200)))[:3], (0, 255, 0))
+            painter.character("player", 160, 299, 0.4, lane=0)
+            self.assertEqual(len(painter.sprites["player", "idle"]), 2)
