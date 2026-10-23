@@ -1,8 +1,10 @@
 # Rap with Friends
 
+HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e score com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. Plateia e idle seguem um mesmo metrônomo com inclinação alternada. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Apertar fora de uma nota quebra o combo e conta um erro, como no FNF. O alvo continua acompanhando a tecla pressionada.
+
 ![Splashes, plateia e julgamentos animados](docs/previews/hit-effects.gif)
 
-**Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental boom-bap original em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos e pose acompanham as teclas até serem soltas, inclusive antes da contagem terminar; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
+**Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental boom-bap original em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos acompanham as teclas até serem soltas, inclusive antes da contagem terminar; o canto exige uma nota válida; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
 
 ![Menu principal](docs/previews/menu.png)
 

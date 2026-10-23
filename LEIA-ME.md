@@ -37,7 +37,7 @@ py -3 -m venv .venv
 | Ecrã inteiro | F11 |
 | Ajustar sincronização em Como jogar | - e +, passos de 10 ms |
 
-Os botões também aceitam o rato. As notas sobem: carrega quando coincidirem com o contorno. Nas notas com cauda, mantém a direção premida até ao fim. Completar uma cauda vale mais 100 pontos; soltar cedo conta como uma falha e quebra o combo. Uma tecla fora da janela não desconta pontos; deixar passar uma nota conta como falha. A música continua até ao fim, mesmo com falhas, para facilitar demonstrações públicas.
+Os botões também aceitam o rato. As notas sobem: carrega quando coincidirem com o contorno. Nas notas com cauda, mantém a direção premida até ao fim. Completar uma cauda vale mais 100 pontos; soltar cedo conta como uma falha e quebra o combo. Uma tecla fora da janela conta como erro, desconta 10 pontos, reduz um pouco a vida e aciona a pose azul de erro; deixar passar uma nota conta como falha. A música continua até ao fim, mesmo com falhas, para facilitar demonstrações públicas.
 
 **Pontuação:** perfeito até 45 ms = 350; boa até 90 ms = 200; quase até 150 ms = 100. A precisão pondera cada acerto a 100%, 75% ou 40%, e cada falha a 0%. Uma falha quebra o combo. A classificação final é S (95%), A (85%), B (70%), C (50%) ou D. Os recordes são separados por música e dificuldade e guardados em `%LOCALAPPDATA%\RapWithFriends\progress.json`, juntamente com o ajuste de áudio.
 

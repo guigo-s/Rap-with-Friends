@@ -56,6 +56,16 @@ class Session:
         self.feedback = "VAMOS A ISSO!"
         self.feedback_until = 0.0
         self.last_delta = None
+        self.last_missed_lanes = []
+
+    def wrong_press(self, song_time):
+        self.combo = 0
+        self.misses += 1
+        self.score -= 10
+        self.health = max(0.0, self.health - 0.025)
+        self.feedback = "ERRO!"
+        self.feedback_until = song_time + 0.55
+        self.last_delta = None
 
     @property
     def accuracy(self):
@@ -85,6 +95,7 @@ class Session:
         return note
 
     def advance(self, song_time):
+        self.last_missed_lanes = []
         opponent = []
         for note in self.notes:
             if note.resolved:
@@ -93,6 +104,7 @@ class Session:
                 note.resolved = True
                 opponent.append(note)
             elif note.side == "player" and song_time > note.time + MISS_WINDOW:
+                self.last_missed_lanes.append(note.lane)
                 note.resolved = True
                 self.combo = 0
                 self.misses += 1
@@ -104,6 +116,7 @@ class Session:
 
     def advance_holds(self, song_time, held_lanes):
         """A hold earns one bonus, or one miss when released too early."""
+        broken = []
         for note in self.notes:
             if note.side != "player" or not note.hit or not note.length or note.hold_done or note.hold_broken:
                 continue
@@ -111,6 +124,7 @@ class Session:
                 continue
             if note.lane not in held_lanes and song_time < note.time + note.length - 0.075:
                 note.hold_broken = True
+                broken.append(note.lane)
                 self.combo = 0
                 self.misses += 1
                 self.health = max(0.0, self.health - 0.035)
@@ -119,3 +133,4 @@ class Session:
             elif song_time >= note.time + note.length - 0.075:
                 note.hold_done = True
                 self.score += 100
+        return broken

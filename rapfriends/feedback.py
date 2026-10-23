@@ -1,5 +1,6 @@
 """Judgement colors and a short toss animation, driven by song time."""
 COLORS = {"PERFEITO": (75, 235, 255), "BOA": (110, 255, 90), "QUASE": (255, 220, 65),
+          "ERRO!": (255, 85, 140),
           "CONTINUA!": (255, 85, 140), "SEGURA A TECLA!": (255, 125, 60)}
 
 

@@ -2,6 +2,7 @@
 import math
 import json
 import pygame as pg
+from rapfriends.beat import metronome_motion
 
 INK = (20, 23, 34)
 PAPER = (245, 241, 224)
@@ -19,6 +20,7 @@ HEALTH_ICON_SIZE = 92
 class Painter:
     def __init__(self, surface, root):
         self.s = surface
+        self.font_root = root / "assets" / "fonts"
         self.fonts = {}
         self.letter_cache = {}
         self.sprites = {}
@@ -72,7 +74,7 @@ class Painter:
                 for state, entry in states.items():
                     self.icons[who, state] = self.load_art(folder / entry["file"], entry.get("crop"), skin)
         for who in ("player", "opponent"):
-            for state in ("idle", "left", "down", "up", "right"):
+            for state in ("idle", "left", "down", "up", "right", "miss_left", "miss_down", "miss_up", "miss_right"):
                 folder = root / "assets" / "characters" / who
                 frames = sorted((folder / state).glob("*.png"))
                 if not frames and (folder / f"{state}.png").exists():
@@ -107,13 +109,28 @@ class Painter:
         bounds = art.get_bounding_rect(min_alpha=1)
         return art.subsurface(bounds).copy() if bounds.width and bounds.height else art
 
-    def text(self, value, size, color, pos, anchor="topleft", bold=False):
-        key = (size, bold)
+    def font(self, size, bold=False, display=False):
+        key = (size, bold, display)
         if key not in self.fonts:
-            self.fonts[key] = pg.font.SysFont("segoeui,dejavusans,arial", size, bold=bold)
-        image = self.fonts[key].render(str(value), True, color)
+            filename = "NotoSansDisplay-Bold.ttf" if display else "NotoSans-Bold.ttf" if bold else "NotoSans-Regular.ttf"
+            path = self.font_root / filename
+            self.fonts[key] = pg.font.Font(str(path), size) if path.exists() else pg.font.SysFont("verdana,dejavusans,arial", size, bold=bold)
+        return self.fonts[key]
+
+    def text(self, value, size, color, pos, anchor="topleft", bold=False):
+        image = self.font(size, bold).render(str(value), True, color)
         rect = image.get_rect(**{anchor: pos})
         self.s.blit(image, rect)
+        return rect
+
+    def hud_text(self, value, size, color, pos, anchor="center", display=False):
+        font = self.font(size, True, display)
+        face = font.render(str(value), True, color)
+        edge = font.render(str(value), True, (15, 13, 22))
+        rect = face.get_rect(**{anchor: pos})
+        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (-1, -1), (1, 1)):
+            self.s.blit(edge, rect.move(dx, dy))
+        self.s.blit(face, rect)
         return rect
 
     def menu_backdrop(self, pink=False):
@@ -134,11 +151,11 @@ class Painter:
     def lettering(self, value, size, color, pos, angle=0):
         key = (value, size, color, angle)
         if key not in self.letter_cache:
-            font = pg.font.SysFont("impact,dejavusans,arial", size, bold=True)
+            font = self.font(size, True, True)
             face = font.render(value, True, color)
             edge = font.render(value, True, (12, 10, 17))
             tile = pg.Surface((face.get_width() + 20, face.get_height() + 20), pg.SRCALPHA)
-            for dx, dy in ((-6, 0), (6, 0), (0, -6), (0, 6), (-4, -4), (4, -4), (-4, 4), (4, 4)):
+            for dx, dy in ((-3, 0), (3, 0), (0, -3), (0, 3), (-2, -2), (2, -2), (-2, 2), (2, 2)):
                 tile.blit(edge, (10 + dx, 10 + dy))
             tile.blit(face, (10, 10))
             self.letter_cache[key] = pg.transform.rotate(tile, angle)
@@ -161,10 +178,14 @@ class Painter:
                 factor = (size - 4) / max(source.get_size())
                 art = pg.transform.smoothscale(source, (max(1, round(source.get_width() * factor)), max(1, round(source.get_height() * factor))))
                 tile = pg.Surface((size, size), pg.SRCALPHA)
-                tile.blit(art, art.get_rect(center=(size // 2, size // 2)))
                 if outline:
-                    tile = pg.transform.grayscale(tile)
-                    tile.set_alpha(135)
+                    art = pg.transform.grayscale(art)
+                    art.fill((180, 183, 193, 255), special_flags=pg.BLEND_RGBA_MULT)
+                position = art.get_rect(center=(size // 2, size // 2))
+                silhouette = pg.mask.from_surface(art, 48).to_surface(setcolor=(12, 10, 20, 255), unsetcolor=(0, 0, 0, 0))
+                for dx, dy in ((-3, 0), (3, 0), (0, -3), (0, 3), (-2, -2), (2, -2), (-2, 2), (2, 2)):
+                    tile.blit(silhouette, position.move(dx, dy))
+                tile.blit(art, position)
                 self.arrow_cache[key] = tile
             tile = self.arrow_cache[key]
             self.s.blit(tile, tile.get_rect(center=(round(x), round(y))))
@@ -173,9 +194,9 @@ class Painter:
         angle = (-math.pi / 2, math.pi, 0, math.pi / 2)[lane]
         c, s = math.cos(angle), math.sin(angle)
         vertices = [(round(x + (px * c - py * s) * scale), round(y + (px * s + py * c) * scale)) for px, py in points]
+        pg.draw.polygon(self.s, (12, 10, 20), vertices)
         pg.draw.polygon(self.s, color, vertices, 3 if outline else 0)
-        if not outline:
-            pg.draw.polygon(self.s, INK, vertices, 2)
+        pg.draw.polygon(self.s, (12, 10, 20), vertices, 3)
 
     def health_icon(self, who, x, y, health, beat):
         # A sharp pop on the downbeat, then a smooth return during that beat.
@@ -246,9 +267,17 @@ class Painter:
             if audience == "crowd" and self.crowd_layer:
                 self.s.blit(self.park_stages["empty"], (0, 0))
                 layer, bounds = self.crowd_layer
-                scale = 1 - 0.035 * math.exp(-9 * (beat - math.floor(beat)))
+                pulse, tilt = metronome_motion(beat)
+                scale = 1 - 0.035 * pulse
                 bounced = pg.transform.smoothscale(layer, (bounds.width, max(1, round(bounds.height * scale))))
-                self.s.blit(bounced, bounced.get_rect(midbottom=bounds.midbottom))
+                # Slight lean alternates left/right on successive downbeats.
+                shifted = pg.Surface(layer.get_size(), pg.SRCALPHA)
+                baseline = bounds.height
+                shear = math.tan(math.radians(tilt * 0.45))
+                for row in range(0, bounced.get_height(), 5):
+                    band = bounced.subsurface((0, row, bounds.width, min(5, bounced.get_height() - row)))
+                    shifted.blit(band, (round((baseline - row) * shear), row + baseline - bounced.get_height()))
+                self.s.blit(shifted, bounds)
             else:
                 self.s.blit(self.park_stages[audience], (0, 0))
             return
@@ -303,12 +332,12 @@ class Painter:
                 pg.draw.circle(self.s, (72, 76, 89), (x + w // 2, cy), radius, 3)
                 pg.draw.circle(self.s, (34, 43, 57), (x + w // 2, cy), int(13 + abs(math.sin(beat * math.pi)) * 6))
 
-    def stage_character(self, who, x, y, beat, lane=None):
+    def stage_character(self, who, x, y, beat, lane=None, miss=False):
         target = self.s
         sprite = pg.Surface((320, 310), pg.SRCALPHA)
         self.s = sprite
         try:
-            self.character(who, 160, 299, beat, lane)
+            self.character(who, 160, 299, beat, lane, miss)
         finally:
             self.s = target
         scaled = pg.transform.smoothscale(sprite, (432, 419))
@@ -316,24 +345,36 @@ class Painter:
 
     @staticmethod
     def bounce_scale(beat):
-        return 1 - 0.065 * math.exp(-9 * (beat - math.floor(beat)))
+        return 1 - 0.065 * metronome_motion(beat)[0]
 
-    def character(self, who, x, y, beat, lane=None):
+    def character(self, who, x, y, beat, lane=None, miss=False):
         target = self.s
         frame = pg.Surface((320, 320), pg.SRCALPHA)
         self.s = frame
         try:
-            self._character_frame(who, 160, 300, beat, lane)
+            self._character_frame(who, 160, 300, beat, lane, miss)
         finally:
             self.s = target
-        height = round(320 * self.bounce_scale(beat))
+        idle = lane is None and not miss
+        height = round(320 * self.bounce_scale(beat)) if idle else 320
         bounced = pg.transform.smoothscale(frame, (320, height))
+        if idle:
+            # Lean only the upper strips; the shoe/ground anchor stays fixed.
+            _, tilt = metronome_motion(beat)
+            leaned = pg.Surface(bounced.get_size(), pg.SRCALPHA)
+            shear = math.tan(math.radians(tilt))
+            for row in range(0, height, 4):
+                band = bounced.subsurface((0, row, 320, min(4, height - row)))
+                leaned.blit(band, (round((height - row) * shear), row))
+            bounced = leaned
         bottom = bounced.get_bounding_rect().bottom
         target.blit(bounced, (round(x - 160), round(y - bottom)))
 
-    def _character_frame(self, who, x, y, beat, lane=None):
+    def _character_frame(self, who, x, y, beat, lane=None, miss=False):
         bob = 0
         state = ("left", "down", "up", "right")[lane] if lane is not None else "idle"
+        if miss:
+            state = "miss_" + state
         actual = state if (who, state) in self.sprites else "idle"
         frames = self.sprites.get((who, actual))
         if frames:
@@ -341,7 +382,8 @@ class Painter:
             if previous != actual or beat < start:
                 start = beat
             self.animation_state[who] = (actual, start)
-            index = int(max(0, beat - start) * (4 if actual == "idle" else 6)) % len(frames)
+            elapsed = max(0, beat - start)
+            index = min(len(frames) - 1, int(elapsed * 4)) if miss else int(elapsed * (4 if actual == "idle" else 6)) % len(frames)
             sprite = frames[index]
             # Transparent padding must not lift the feet off the ground.
             padding = sprite.get_height() - sprite.get_bounding_rect().bottom

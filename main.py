@@ -75,6 +75,7 @@ class Game:
         self.scroll_speed = 1.8
         self.splashes = []
         self.last_held_lane = 0
+        self.player_miss = (None, -100.0)
         self.lobby_channel = None
         self.lobby_sound = None
         self.ui_sounds = {}
@@ -149,6 +150,11 @@ class Game:
         self.splashes.append((side, lane, self.song_time))
         self.splashes = self.splashes[-64:]
 
+    def trigger_miss_pose(self, lane):
+        self.player_miss = (lane, self.song_time + 0.34)
+        self.poses["player"] = (None, -100)
+        self.draw.animation_state.pop("player", None)
+
     def ui_feedback(self, confirm=False):
         if not self.testing and not self.muted:
             sound = self.ui_sounds.get("confirm" if confirm else "hover")
@@ -211,6 +217,7 @@ class Game:
             self.lobby_channel.stop()
             self.lobby_channel = None
         self.splashes.clear()
+        self.player_miss = (None, -100.0)
         self.meta, notes, self.duration = load_chart(ROOT / "charts" / self.song["easy" if self.easy else "normal"], self.easy)
         self.session = Session(notes)
         audio_name = self.meta.get("audio", "demo.wav")
@@ -289,16 +296,16 @@ class Game:
             until = max(self.song_time + 0.22, note.time + note.length)
             self.poses["opponent"] = (note.lane, until)
             self.opponent_flash[note.lane] = max(self.song_time + 0.12, note.time + note.length)
+        if self.session.last_missed_lanes:
+            self.trigger_miss_pose(self.session.last_missed_lanes[-1])
         if self.song_time >= self.hold_grace:
-            self.session.advance_holds(self.song_time, self.held_lanes)
+            broken = self.session.advance_holds(self.song_time, self.held_lanes)
+            if broken:
+                self.trigger_miss_pose(broken[-1])
         for note in self.session.notes:
             if note.side == "player" and note.hit and note.length and not note.hold_done and not note.hold_broken:
                 self.poses["player"] = (note.lane, self.song_time + 0.12)
                 self.flash[note.lane] = self.song_time + 0.08
-        held = self.held_lanes
-        if held:
-            lane = self.last_held_lane if self.last_held_lane in held else min(held)
-            self.poses["player"] = (lane, self.song_time + 0.12)
         self.splashes = [s for s in self.splashes if 0 <= self.song_time - s[2] < 0.32]
         if raw >= self.duration + 0.4:
             self.finish()
@@ -436,8 +443,12 @@ class Game:
                     return
                 self.flash[lane] = self.song_time + 0.12
                 if self.session.hit(lane, self.song_time):
+                    self.player_miss = (None, -100)
                     self.splash("player", lane)
                     self.poses["player"] = (lane, self.song_time + 0.22)
+                elif not any(n.side == "player" and n.lane == lane and n.hit and n.length and not n.hold_broken and not n.hold_done and self.song_time <= n.time + n.length for n in self.session.notes):
+                    self.session.wrong_press(self.song_time)
+                    self.trigger_miss_pose(lane)
         elif self.state == "pause":
             if key in (pg.K_ESCAPE, pg.K_p, pg.K_RETURN, pg.K_SPACE):
                 self.pause()
@@ -607,14 +618,11 @@ class Game:
         d.stage(beat, self.song["id"], self.audience)
         for who, x in (("opponent", 296), ("player", 980)):
             lane, until = self.poses[who]
-            d.stage_character(who, x, 624, beat, lane if t < until else None)
-        # Transparent note fields leave the stage and both performers visible.
-        shade = pg.Surface((1280, 720), pg.SRCALPHA)
-        pg.draw.rect(shade, (9, 12, 20, 65), (105, 84, 440, 537), border_radius=16)
-        pg.draw.rect(shade, (9, 12, 20, 65), (735, 84, 440, 537), border_radius=16)
-        self.canvas.blit(shade, (0, 0))
-        d.text("ADVERSÁRIO / BYTE", 15, PAPER, (325, 83), "center", True)
-        d.text("TU / NOVA", 15, LIME, (955, 83), "center", True)
+            miss_lane, miss_until = self.player_miss
+            if who == "player" and t < miss_until:
+                d.stage_character(who, x, 624, beat, miss_lane, miss=True)
+            else:
+                d.stage_character(who, x, 624, beat, lane if t < until else None)
         speed = self.note_speed
         old_clip = self.canvas.get_clip()
         self.canvas.set_clip(pg.Rect(100, 70, 1080, 552))
@@ -658,20 +666,11 @@ class Game:
             d.lettering(session.feedback, size, color, (640, 250 + jump), angle)
             if session.combo >= 2:
                 d.text(f"{session.combo:03d} COMBO", 23, color, (640, 292 + jump), "center", True)
-        # Song header, progress and the classic two-sided health bar.
-        d.panel((0, 0, 1280, 62), (12, 19, 29), 0)
-        d.text(self.meta["title"].upper(), 26, PAPER, (35, 14), bold=True)
-        d.text(f"{self.mode_name} / {self.meta['bpm']:g} BPM", 16, MUTED, (640, 28), "center")
-        remaining = max(0, math.ceil(self.duration - max(t, 0)))
-        d.text(f"{remaining // 60}:{remaining % 60:02d}  /  ESC pausa", 18, PAPER, (1245, 28), "midright")
-        pg.draw.rect(self.canvas, (47, 66, 73), (0, 60, 1280, 4))
-        progress = max(0, min(1, t / self.duration))
-        pg.draw.rect(self.canvas, LIME, (0, 60, int(1280 * progress), 4))
-        d.panel((0, 627, 1280, 93), (12, 19, 29), 0)
-        d.text("BYTE", 15, CORAL, (215, 642), "midright", True)
-        d.text("NOVA", 15, LIME, (1065, 642), "midleft", True)
+        elapsed = max(0, min(int(t), int(self.duration)))
+        total = int(self.duration)
+        d.hud_text(f"{elapsed // 60}:{elapsed % 60:02d} / {total // 60}:{total % 60:02d}", 24, PAPER, (640, 32))
         d.health_bar(session.health, beat)
-        d.text(f"PONTOS {session.score:06d}   /   COMBO {session.combo}   /   PRECISÃO {session.accuracy:05.1f}%   /   FALHAS {session.misses}", 20, PAPER, (640, 705), "center", True)
+        d.hud_text(f"Score: {session.score:06d}   |   Erros: {session.misses}   |   Acerto: {session.accuracy:.2f}%", 22, PAPER, (640, 700), display=True)
         if self.muted or not self.audio_ok:
             d.text("SEM SOM [M]" if self.audio_ok else "SEM DISPOSITIVO DE ÁUDIO", 14, CORAL, (640, 610), "center")
 

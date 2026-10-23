@@ -6,6 +6,43 @@ import tempfile
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
 class ArrowRenderingTests(unittest.TestCase):
+    def test_empty_press_uses_miss_frames_and_never_singing_or_splash(self):
+        import pygame
+        from main import Game
+        from rapfriends.model import Session, Note
+        game = Game(testing=True)
+        try:
+            game.state, game.song_time = "play", 1.0
+            game.session = Session([Note(10, 1, "player")])
+            game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_a))
+            self.assertEqual(game.player_miss[0], 0)
+            self.assertEqual(game.session.misses, 1)
+            self.assertEqual(game.poses["player"][0], None)
+            self.assertFalse(game.splashes)
+            for state in ("miss_left", "miss_down", "miss_up", "miss_right"):
+                self.assertEqual(len(game.draw.sprites["player", state]), 2)
+            game.draw.character("player", 600, 600, 0, lane=0, miss=True)
+            self.assertEqual(game.draw.animation_state["player"][0], "miss_left")
+        finally:
+            game.stop_music()
+
+    def test_gameplay_hud_has_only_timer_health_score_and_key_labels(self):
+        from unittest.mock import patch
+        from main import Game
+        game = Game(testing=True)
+        try:
+            game.start()
+            game.song_time = 12.8
+            with patch.object(game.draw, "text", wraps=game.draw.text) as text, patch.object(game.draw, "hud_text", wraps=game.draw.hud_text) as hud:
+                game.render()
+            plain = [str(c.args[0]) for c in text.call_args_list]
+            outlined = [str(c.args[0]) for c in hud.call_args_list]
+            self.assertTrue(any(v.startswith("0:12 /") for v in outlined))
+            self.assertTrue(any(v.startswith("Score:") for v in outlined))
+            self.assertFalse(any("BYTE" in v or "NOVA" in v or "BPM" in v or "HEADACHE" in v for v in plain + outlined))
+        finally:
+            game.stop_music()
+
     def test_speed_is_saved_without_changing_chart_times(self):
         import pygame
         import json
@@ -44,7 +81,7 @@ class ArrowRenderingTests(unittest.TestCase):
             self.assertFalse(game.session.notes[1].hit)
             game.update(160)
             self.assertEqual(game.held_lanes, {0})
-            self.assertGreater(game.poses["player"][1], game.song_time)
+            self.assertLessEqual(game.poses["player"][1], game.song_time)
             game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_d))
             self.assertEqual(game.held_lanes, {0, 3})
             game.event(pygame.event.Event(pygame.KEYUP, key=pygame.K_a))

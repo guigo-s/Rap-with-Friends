@@ -60,6 +60,13 @@ def main():
         pg.image.save(game.canvas, str(path))
         exported.append(path)
         game.audience = "crowd"
+        game.player_miss = (0, game.song_time + 0.34)
+        game.session.feedback, game.session.feedback_until = "ERRO!", game.song_time + 0.55
+        game.render()
+        path = args.output / "miss-preview.png"
+        pg.image.save(game.canvas, str(path))
+        exported.append(path)
+        game.player_miss = (None, -100)
         if args.pillow_dir:
             sys.path.insert(0, str(args.pillow_dir))
             from PIL import Image
@@ -108,7 +115,7 @@ def main():
             print(f"Preview: {path.name} ({path.stat().st_size} bytes)")
             if args.emit_base64:
                 # Keep CI logs small enough for the GitHub connector to read.
-                if path.name not in ("hit-effects.gif", "options.png", "gameplay-headache.png"):
+                if path.name not in ("hit-effects.gif", "gameplay-headache.png", "miss-preview.png"):
                     continue
                 data = base64.b64encode(path.read_bytes()).decode("ascii")
                 chunks = [data[i:i + 7000] for i in range(0, len(data), 7000)]
