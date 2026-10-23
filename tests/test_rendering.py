@@ -6,6 +6,39 @@ import tempfile
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
 class ArrowRenderingTests(unittest.TestCase):
+    def test_artist_stages_and_all_player_poses_are_available(self):
+        import pygame
+        from rapfriends.visuals import Painter
+        canvas = pygame.Surface((1280, 720))
+        painter = Painter(canvas, Path(__file__).resolve().parents[1])
+        self.assertEqual(set(painter.park_stages), {"crowd", "empty"})
+        for state in ("idle", "left", "down", "up", "right"):
+            self.assertIn(("player", state), painter.sprites)
+        images = []
+        for audience in ("crowd", "empty"):
+            painter.stage(0, audience=audience)
+            images.append(pygame.image.tobytes(canvas, "RGB"))
+            self.assertEqual(canvas.get_at((640, 710)), painter.park_stages[audience].get_at((640, 710)))
+        self.assertNotEqual(images[0], images[1])
+
+    def test_c_switches_audience_without_affecting_play_and_saves_choice(self):
+        import pygame
+        import json
+        from main import Game
+        game = Game(testing=True)
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                game.save_path = Path(folder) / "progress.json"
+                game.state = "play"
+                game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_c))
+                self.assertEqual(game.audience, "empty")
+                self.assertEqual(game.state, "play")
+                self.assertEqual(json.loads(game.save_path.read_text())["audience"], "empty")
+                game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_c))
+                self.assertEqual(game.audience, "crowd")
+        finally:
+            game.stop_music()
+
     def test_both_health_icons_pop_on_the_beat_and_relax_between_beats(self):
         import pygame
         from rapfriends.visuals import Painter

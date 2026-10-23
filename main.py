@@ -67,12 +67,15 @@ class Game:
         self.song_index = 0
         self.muted = False
         self.offset = 0
+        self.audience = "crowd"
         self.records = {}
         self.save_path = None if testing else data_directory() / "progress.json"
         if self.save_path and self.save_path.exists():
             try:
                 saved = json.loads(self.save_path.read_text(encoding="utf-8"))
                 if isinstance(saved, dict):
+                    if saved.get("audience") in ("crowd", "empty"):
+                        self.audience = saved["audience"]
                     self.offset = max(-250, min(250, int(saved.get("offset", 0))))
                     self.records = {k: max(0, int(v)) for k, v in saved.get("records", {}).items()}
             except (OSError, ValueError, TypeError, AttributeError):
@@ -109,7 +112,7 @@ class Game:
         if self.save_path:
             try:
                 temp = self.save_path.with_suffix(".tmp")
-                temp.write_text(json.dumps({"offset": self.offset, "records": self.records}), encoding="utf-8")
+                temp.write_text(json.dumps({"offset": self.offset, "records": self.records, "audience": self.audience}), encoding="utf-8")
                 temp.replace(self.save_path)
             except OSError:
                 self.notice = "Não foi possível guardar o recorde."
@@ -208,6 +211,10 @@ class Game:
         elif index == 2:
             self.running = False
 
+    def toggle_audience(self):
+        self.audience = "empty" if self.audience == "crowd" else "crowd"
+        self.save()
+
     def event(self, event):
         if event.type == pg.QUIT:
             self.running = False
@@ -231,6 +238,8 @@ class Game:
         if key == pg.K_F11:
             self.fullscreen = not self.fullscreen
             self.window = pg.display.set_mode((0, 0), pg.FULLSCREEN) if self.fullscreen else pg.display.set_mode((1280, 720), pg.RESIZABLE)
+        elif key == pg.K_c:
+            self.toggle_audience()
         elif key == pg.K_m:
             self.muted = not self.muted
             if self.audio_ok:
@@ -361,6 +370,7 @@ class Game:
         d.text(f"<   {self.mode_name}   >", 24, LIME, rect.center, "center", True)
         self.buttons.append((rect, lambda: setattr(self, "easy", not self.easy)))
         d.text(f"RECORDE {self.records.get(self.record_key, 0):06d}", 16, MUTED, (60, 595))
+        self.button("CENÁRIO: " + ("COM PLATEIA" if self.audience == "crowd" else "SEM PLATEIA") + " [C]", (740, 642, 474, 32), self.toggle_audience)
         if self.notice:
             d.text(self.notice[:100], 16, CORAL, (60, 642))
         self.footer("CIMA/BAIXO música   /   ESQ./DIR. dificuldade   /   ENTER jogar   /   ESC menu")
@@ -377,7 +387,7 @@ class Game:
         instructions = ["01   Joga as setas da DIREITA. As da ESQUERDA são automáticas, do adversário.",
                         "02   Perfeito: até 45 ms. Boa: até 90 ms. Quase: até 150 ms.",
                         "03   Notas com cauda: mantém a tecla até ao fim. Os erros quebram o combo.",
-                        "04   ESC ou P pausa. No menu, esquerda/direita muda a dificuldade."]
+                        "04   ESC ou P pausa. C alterna o cenário com/sem plateia."]
         for i, text in enumerate(instructions):
             d.text(text, 21, PAPER if i % 2 == 0 else MUTED, (74, 399 + i * 40))
         d.text(f"AJUSTE DE ÁUDIO   {self.offset:+d} ms    [ - / + ]", 20, CYAN, (74, 585), bold=True)
@@ -387,7 +397,7 @@ class Game:
     def play(self):
         d, session, t = self.draw, self.session, self.song_time
         beat = max(0, t) * self.meta["bpm"] / 60
-        d.stage(beat, self.song["id"])
+        d.stage(beat, self.song["id"], self.audience)
         for who, x in (("opponent", 296), ("player", 980)):
             lane, until = self.poses[who]
             d.stage_character(who, x, 624, beat, lane if t < until else None)
@@ -568,8 +578,11 @@ def main():
     parser.add_argument("--screen", choices=("menu", "songs", "play", "help", "result"), default="menu")
     parser.add_argument("--song", choices=("headache", "nerves", "release", "demo"), default="headache")
     parser.add_argument("--preview-health", type=float, default=0.6, help="Energia apenas para capturas de desenvolvimento")
+    parser.add_argument("--stage", choices=("crowd", "empty"), default="crowd", help="Cenário para capturas de desenvolvimento")
     args = parser.parse_args()
     game = Game(testing=args.smoke_test or args.screenshot is not None)
+    if args.screenshot:
+        game.audience = args.stage
     game.song_index = next(i for i, song in enumerate(game.catalog) if song["id"] == args.song)
     if args.smoke_test:
         smoke_test(game)

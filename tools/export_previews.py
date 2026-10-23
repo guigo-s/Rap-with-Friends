@@ -47,6 +47,12 @@ def main():
             path = args.output / f"gameplay-{song_id}.png"
             pg.image.save(game.canvas, str(path))
             exported.append(path)
+        game.audience = "empty"
+        prepare(game, "headache", 44.2, 0.65)
+        path = args.output / "gameplay-sem-plateia.png"
+        pg.image.save(game.canvas, str(path))
+        exported.append(path)
+        game.audience = "crowd"
         if args.pillow_dir:
             sys.path.insert(0, str(args.pillow_dir))
             from PIL import Image

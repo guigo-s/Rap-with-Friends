@@ -1,5 +1,7 @@
 # Rap with Friends
 
+O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia. Pressiona **C** para alternar, inclusive durante a música, ou usa o botão **CENÁRIO** na seleção de faixas. A preferência é guardada. A jogadora já usa as cinco poses PNG criadas com base nas referências da equipa (idle, esquerda, baixo, cima e direita); são poses estáticas, com movimento no ritmo do jogo.
+
 Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Cenário de batalha, adversário à esquerda, jogador à direita e quatro setas para cada lado. Inclui Headache, Nerves e Release, do mod Garcello, e uma música de demonstração original. Os personagens provisórios podem ser substituídos pela arte da equipa.
 
 Repositório: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).

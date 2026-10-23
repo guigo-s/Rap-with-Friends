@@ -22,6 +22,17 @@ class Painter:
         self.fonts = {}
         self.sprites = {}
         self.stages = {}
+        self.park_stages = {}
+        for audience in ("crowd", "empty"):
+            path = root / "assets" / "stages" / f"park-{audience}.jpg"
+            if path.exists():
+                source = pg.image.load(str(path))
+                # Fill the screen without stretching; retain the foreground lawn.
+                scale = max(1280 / source.get_width(), 720 / source.get_height())
+                art = pg.transform.smoothscale(source, (round(source.get_width() * scale), round(source.get_height() * scale)))
+                back = pg.Surface((1280, 720))
+                back.blit(art, art.get_rect(midbottom=(640, 720)))
+                self.park_stages[audience] = back
         self.arrow_images = {}
         self.arrow_cache = {}
         self.icons = {}
@@ -45,7 +56,7 @@ class Painter:
                 loaded = []
                 for path in frames:
                     sprite = pg.image.load(str(path))
-                    sprite = pg.transform.smoothscale_by(sprite, min(245 / sprite.get_width(), 270 / sprite.get_height()))
+                    sprite = pg.transform.smoothscale_by(sprite, min(280 / sprite.get_width(), 300 / sprite.get_height()))
                     loaded.append(sprite)
                 if loaded:
                     self.sprites[who, state] = loaded
@@ -154,8 +165,11 @@ class Painter:
                 pg.draw.circle(self.s, (37, 40, 51), (x, y), 1)
         pg.draw.line(self.s, (43, 46, 57), (0, 666), (1280, 666))
 
-    def stage(self, beat, theme="headache"):
+    def stage(self, beat, theme="headache", audience="crowd"):
         """Original alley stage: city, brick wall, neon, speakers and perspective floor."""
+        if audience in self.park_stages:
+            self.s.blit(self.park_stages[audience], (0, 0))
+            return
         if theme not in self.stages:
             back = pg.Surface((1280, 720))
             for y in range(720):
@@ -230,7 +244,9 @@ class Painter:
             self.animation_state[who] = (actual, start)
             index = int(max(0, beat - start) * (4 if actual == "idle" else 6)) % len(frames)
             sprite = frames[index]
-            self.s.blit(sprite, sprite.get_rect(midbottom=(x, y + bob)))
+            # Transparent padding must not lift the feet off the ground.
+            padding = sprite.get_height() - sprite.get_bounding_rect().bottom
+            self.s.blit(sprite, sprite.get_rect(midbottom=(x, y + bob + padding)))
             return
         # Original mascots: a speaker robot and a student with headphones.
         pg.draw.ellipse(self.s, (11, 13, 20), (x - 78, y - 10, 156, 23))

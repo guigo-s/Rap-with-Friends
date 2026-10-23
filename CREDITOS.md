@@ -11,6 +11,10 @@ As músicas e os mapas do mod pertencem aos respetivos autores e **não estão a
 
 ## Rap with Friends
 
+Cenários do parque com e sem plateia: artista da equipa da escola. Os dois JPG originais estão preservados em `assets/stages`; todos os direitos das artes permanecem com a artista. O jogo ajusta apenas o enquadramento durante a renderização, sem deformar os desenhos.
+
+Jogadora: cinco poses geradas e ajustadas com assistência de IA a partir do desenho de corpo e dos ícones fornecidos pela artista, seguindo as correções do responsável do projeto. As referências originais permanecem da artista; os PNG estão em `assets/characters/player`. O adversário Byte continua provisório.
+
 Setas amarelo/roxo/azul/vermelho e rosto do jogador com olhos em espiral: arte fornecida pela artista da equipa da escola. Os JPG originais são preservados em `assets/ui`; a autoria e os direitos destas artes continuam a pertencer à artista.
 
 Código Python, cenário desenhado pelo programa, personagens provisórios Byte/Nova e instrumental de demonstração “Primeiro encontro”: conteúdo original deste projeto, sob a licença MIT em `LICENSE`.
