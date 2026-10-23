@@ -2,6 +2,18 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Controles, mapas FNF, bounce e menus — 23/10/2026
+
+Código: `074421dd4b594f7d4f52b7f5af2a7782bee9b440`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39991366346) passou: **26 testes**, 16 batalhas automáticas, instalação, menus e exportação de capturas e GIFs.
+
+- Garcello: Fácil corresponde aos JSON Normal do FNF e Normal corresponde aos JSON Hard. Cópias dos seis arquivos estão em `charts/source-fnf`; testes comparam todas as notas convertidas, lados e sustains com as origens. Os hashes normalizam quebras de linha do checkout Windows.
+- Setas com aproximadamente 92 px e receptores com 101 px, com a área de desenho ampliada para evitar corte dos topos.
+- Movimento por compressão na batida e recuperação exponencial, com os pés apoiados. O teste confirma que o topo desce no beat e o apoio não muda. É uma transformação dos sprites completos, não uma animação separada da cabeça.
+- Menu principal, Story Mode, Freeplay, Options e Controls redesenhados em Pygame com inspiração visual no FNF. Não são uma reprodução exata das fontes e artes da interface original.
+- Duas teclas por direção, captura por teclado/clique, troca de conflitos, restauração e persistência. Testes confirmam leitura das preferências e acertos com a tecla alterada. As mesmas associações alimentam as notas de segurar.
+
+As prévias atualizadas em `docs/previews` incluem menu, seleção, configurações, controles, gameplay e o GIF `character-bounce.gif`. Os recordes dos novos mapas têm uma chave própria para não misturar resultados das dificuldades anteriores.
+
 ## Parque da artista e jogadora — 23/10/2026
 
 Código: `d4389f16e1f57492ce3864697b6299b236d03a38`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39983716282) passou: 21 testes, 16 batalhas automáticas, instalação e capturas do parque com e sem plateia.
