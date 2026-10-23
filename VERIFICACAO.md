@@ -2,6 +2,16 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## HUD limpa, metrônomo e frames de erro — 23/10/2026
+
+Código do jogo: `7dcf31beb88684fb2d5e502a84085b725fb86e34`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40031128764): **33 testes e 16 batalhas automáticas aprovados**, com instalação, menus e exportação de capturas.
+
+As faixas superior e inferior, nomes dos personagens, nome da música, dificuldade/BPM e fundos dos campos de notas foram removidos da gameplay. O tempo decorrido/total aparece no centro superior. Score, erros e precisão usam Noto Sans Display com contorno; textos gerais usam Noto Sans, incluída no pacote com licença OFL. As setas agora têm stroke preto externo.
+
+Plateia e personagens em idle compartilham o pulso da música e alternam a inclinação em batidas sucessivas. Acertos e sustains válidos acionam canto; manter tecla vazia pressionada não sustenta pose de canto. A tecla continua visível no alvo. Pressão errada quebra combo, reduz score em 10, desconta vida e dispara uma reação curta, com dois frames por direção: pele azulada e três riscos na testa. Notas perdidas e sustains interrompidos também disparam a reação. As oito imagens transparentes estão nas pastas `miss_left`, `miss_down`, `miss_up`, `miss_right`.
+
+Novos testes verificam sincronismo do metrônomo, HUD sem rótulos antigos e despacho da pose de erro sem canto ou splash de sucesso em tecla vazia. As capturas normais e o GIF em `docs/previews` foram atualizados. A geração da prévia isolada de erro foi ajustada para usar o mesmo método de penalidade do jogo.
+
 ## Velocidade, lobby e efeitos de ritmo — 23/10/2026
 
 Código do jogo: `0c96329c5f0ac9cc5d21d6be6c33724018462f8b`; exportador leve: `d008edfd27a4cbe05f6dd2af8bf0bc44c29de9e1`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40024957780): **30 testes**, 16 batalhas automáticas, instalação e exportação aprovadas.

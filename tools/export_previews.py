@@ -60,8 +60,8 @@ def main():
         pg.image.save(game.canvas, str(path))
         exported.append(path)
         game.audience = "crowd"
-        game.player_miss = (0, game.song_time + 0.34)
-        game.session.feedback, game.session.feedback_until = "ERRO!", game.song_time + 0.55
+        game.session.wrong_press(game.song_time)
+        game.trigger_miss_pose(0)
         game.render()
         path = args.output / "miss-preview.png"
         pg.image.save(game.canvas, str(path))
