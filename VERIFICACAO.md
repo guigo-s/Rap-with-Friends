@@ -2,6 +2,18 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Velocidade, lobby e efeitos de ritmo — 23/10/2026
+
+Código do jogo: `0c96329c5f0ac9cc5d21d6be6c33724018462f8b`; exportador leve: `d008edfd27a4cbe05f6dd2af8bf0bc44c29de9e1`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40024957780): **30 testes**, 16 batalhas automáticas, instalação e exportação aprovadas.
+
+Scroll Speed ajustável de 0,5x a 4,0x, padrão 1,8x, independente da dificuldade e dos timestamps das notas. O teste verifica limites, gravação e preservação do mapa. Alvos e pose acompanham teclas seguradas sem expirar; repetição automática não acerta novas notas de toque, e pausa/falta de foco limpam as teclas para evitar travamento. O teste cobre mais de um minuto segurando, duas direções e soltura.
+
+O lobby toca `assets/music/lobby.ogg`, instrumental original boom-bap de 92 BPM em canal separado; interrompe ao começar uma partida. M controla o som. Botões têm destaque ao passar o cursor, retorno de clique e tons de navegação/confirmação.
+
+Acertos geram fragmentos coloridos em lugar do círculo; julgamentos têm cores distintas, impulso para cima e queda. A plateia é separada em textura durante a renderização pela diferença entre os dois cenários e comprime na batida sobre o fundo sem plateia. Os JPG originais não são alterados. Os efeitos usam o relógio da música e ficam parados na pausa. Testes verificam plateia animada, fundo vazio estável, duração dos splashes e cores/movimento do julgamento.
+
+O GIF `docs/previews/hit-effects.gif` é uma demonstração silenciosa com julgamentos alternados para visualizar as cores. O exportador limita os logs a três prévias para permitir leitura pelo conector; todas as capturas continuam no artefato Windows.
+
 ## Controles, mapas FNF, bounce e menus — 23/10/2026
 
 Código: `074421dd4b594f7d4f52b7f5af2a7782bee9b440`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39991366346) passou: **26 testes**, 16 batalhas automáticas, instalação, menus e exportação de capturas e GIFs.
