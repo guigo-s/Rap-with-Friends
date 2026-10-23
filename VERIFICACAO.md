@@ -2,6 +2,16 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Faixas adicionais e idle simplificado — 23/10/2026
+
+Código: `daab83bfc0bcac2c9bfebc51bd2ecd72e52e5a67`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40041708325): **39 testes e 16 batalhas automáticas aprovados**, com instalação independente, reprodução das cinco novas faixas, pausa e capturas. Os mesmos 39 testes também passaram localmente com SDL dummy.
+
+A nova lista só abre pela sequência de setas confirmada no menu principal. Não há botão, dica ou item extra nos menus normais. Repetição de tecla não avança a sequência; outros comandos, cliques e mudança de foco a reiniciam. O acesso não é salvo, e sair restaura o catálogo regular. Os testes verificam a entrada completa, sequência incorreta, repetição, acesso fora do menu principal e ausência de faixas extras no Freeplay regular.
+
+Madness, Expurgation, Foolhardy, Powerdown e It's-a-Me estão incluídas com áudio Vorbis misturando instrumental e vozes, sem downloads ou dependências adicionais para jogar. As fontes estão fixadas por revisão em `tools/prepare_bonus.py`; os seis JSON originais estão em `charts/source-bonus`. Os testes comparam tempos, lados e sustains com as fontes e verificam reprodução, pausa e retorno ao menu. Notas de dano/veneno foram excluídas; scripts, cinematics e mecânicas próprias dos mods não foram portados. Madness usa Normal/Hard; as demais faixas usam o único mapa selecionado, com todas as notas de canto preservadas.
+
+O idle da jogadora carrega somente o primeiro frame original, sem alternar os desenhos. O balanço do metrônomo continua. As quatro poses de canto e os frames de erro mantêm suas animações. A prévia geral dos sprites foi atualizada para refletir o idle com um único frame.
+
 ## Movimento das bocas nas quatro direções — 23/10/2026
 
 Os segundos frames de esquerda, baixo e cima receberam bocas de canto mais abertas, complementando a alteração de direita. As novas imagens foram geradas usando cada segundo frame como referência individual e exportadas com escala uniforme. A linha de apoio permanece em y=486. Os dois frames de idle, os primeiros frames de todas as direções e os arquivos de direita foram preservados byte a byte nesta alteração. A prévia geral foi atualizada. Mudança apenas de arte, sem alteração do código do jogo.
