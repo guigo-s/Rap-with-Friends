@@ -28,7 +28,7 @@ class SongTests(unittest.TestCase):
                     self.assertEqual((actual.lane, actual.side, actual.length), (expected["lane"], expected["side"], expected["length"]))
 
     def test_ogg_starts_with_vorbis_audio_not_an_embedded_cover_video(self):
-        for name in ("headache", "nerves", "release"):
+        for name in ("headache", "nerves", "release", "lobby"):
             with self.subTest(song=name), (ROOT / "assets/music" / f"{name}.ogg").open("rb") as audio:
                 header = audio.read(27)
                 self.assertEqual(header[:4], b"OggS")

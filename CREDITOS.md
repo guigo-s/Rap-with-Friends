@@ -13,6 +13,8 @@ As músicas e os mapas do mod pertencem aos respetivos autores e **não estão a
 
 ## Rap with Friends
 
+Instrumental do lobby: composição procedural original de 92 BPM, com bateria boom-bap, baixo e teclas sintetizados pelo projeto, sem samples externos. Gerador em `rapfriends/audio.py`; áudio Vorbis em `assets/music/lobby.ogg`. Sons dos botões e splashes são também gerados pelo código. A plateia é animada pelo renderer a partir das duas artes da artista, sem alterar os JPG originais.
+
 Cenários do parque com e sem plateia: artista da equipa da escola. Os dois JPG originais estão preservados em `assets/stages`; todos os direitos das artes permanecem com a artista. O jogo ajusta apenas o enquadramento durante a renderização, sem deformar os desenhos.
 
 Jogadora: cinco poses geradas e ajustadas com assistência de IA a partir do desenho de corpo e dos ícones fornecidos pela artista, seguindo as correções do responsável do projeto. As referências originais permanecem da artista; os PNG estão em `assets/characters/player`. O adversário Byte continua provisório.

@@ -6,6 +6,73 @@ import tempfile
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
 class ArrowRenderingTests(unittest.TestCase):
+    def test_speed_is_saved_without_changing_chart_times(self):
+        import pygame
+        import json
+        from main import Game
+        game = Game(testing=True)
+        try:
+            game.start()
+            times = [(n.time, n.length) for n in game.session.notes]
+            with tempfile.TemporaryDirectory() as folder:
+                game.save_path = Path(folder) / "progress.json"
+                game.adjust_scroll_speed(0.5)
+                self.assertEqual(game.scroll_speed, 2.3)
+                self.assertEqual(json.loads(game.save_path.read_text())["scroll_speed"], 2.3)
+                self.assertEqual(times, [(n.time, n.length) for n in game.session.notes])
+                self.assertAlmostEqual(game.note_speed, 782)
+                game.adjust_scroll_speed(99)
+                self.assertEqual(game.scroll_speed, 4.0)
+        finally:
+            game.stop_music()
+
+    def test_held_keys_do_not_expire_or_auto_hit_repeated_notes(self):
+        import pygame
+        from main import Game
+        from rapfriends.model import Session, Note
+        game = Game(testing=True)
+        try:
+            game.state = "play"
+            game.session = Session([Note(1, 0, "player", length=0.5), Note(2, 0, "player")])
+            game.origin, game.duration, game.music_started = 100, 999, True
+            game.song_time = 1
+            game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_a))
+            self.assertTrue(game.session.notes[0].hit)
+            self.assertEqual(len(game.splashes), 1)
+            game.song_time = 2
+            game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_a, repeat=True))
+            self.assertFalse(game.session.notes[1].hit)
+            game.update(160)
+            self.assertEqual(game.held_lanes, {0})
+            self.assertGreater(game.poses["player"][1], game.song_time)
+            game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_d))
+            self.assertEqual(game.held_lanes, {0, 3})
+            game.event(pygame.event.Event(pygame.KEYUP, key=pygame.K_a))
+            self.assertEqual(game.held_lanes, {3})
+            game.pause()
+            self.assertFalse(game.held_lanes)
+        finally:
+            game.stop_music()
+
+    def test_crowd_bounces_but_empty_stage_is_stable_and_splash_expires(self):
+        import pygame
+        from rapfriends.visuals import Painter
+        canvas = pygame.Surface((1280, 720), pygame.SRCALPHA)
+        painter = Painter(canvas, Path(__file__).resolve().parents[1])
+        self.assertIsNotNone(painter.crowd_layer)
+        images = {}
+        for crowd in ("crowd", "empty"):
+            frames = []
+            for beat in (0, 0.5):
+                painter.stage(beat, audience=crowd)
+                frames.append(pygame.image.tobytes(canvas, "RGB"))
+            images[crowd] = frames
+        self.assertNotEqual(*images["crowd"])
+        self.assertEqual(*images["empty"])
+        for age, visible in ((0.05, True), (0.4, False)):
+            canvas.fill((0, 0, 0, 0))
+            painter.note_splash(640, 125, 0, age)
+            self.assertEqual(canvas.get_bounding_rect().width > 0, visible)
     def test_rebinding_is_saved_reloaded_and_used_for_gameplay(self):
         import pygame
         from unittest.mock import patch

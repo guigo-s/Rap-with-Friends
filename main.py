@@ -20,9 +20,10 @@ except ImportError:
     print("Falta o Pygame. Execute: python -m pip install -r requirements.txt")
     raise SystemExit(1)
 
-from rapfriends.audio import generate_demo
+from rapfriends.audio import generate_demo, feedback_pcm
 from rapfriends.model import Session, load_chart
 from rapfriends.controls import validate_bindings, rebind
+from rapfriends.feedback import judgement_style
 from rapfriends.visuals import Painter, INK, PAPER, MUTED, CORAL, LIME, CYAN, PURPLE, LANES
 
 KEYS = {pg.K_LEFT: 0, pg.K_a: 0, pg.K_DOWN: 1, pg.K_s: 1,
@@ -71,6 +72,14 @@ class Game:
         self.song_index = 0
         self.muted = False
         self.offset = 0
+        self.scroll_speed = 1.8
+        self.splashes = []
+        self.last_held_lane = 0
+        self.lobby_channel = None
+        self.lobby_sound = None
+        self.ui_sounds = {}
+        self.hovered_button = None
+        self.click_feedback = None
         self.bindings = [row[:] for row in DEFAULT_BINDINGS]
         self.binding_row = self.binding_slot = self.option_selected = 0
         self.capturing_key = False
@@ -89,6 +98,9 @@ class Game:
                     if saved.get("audience") in ("crowd", "empty"):
                         self.audience = saved["audience"]
                     self.offset = max(-250, min(250, int(saved.get("offset", 0))))
+                    speed = float(saved.get("scroll_speed", 1.8))
+                    if math.isfinite(speed):
+                        self.scroll_speed = max(0.5, min(4.0, speed))
                     self.records = {k: max(0, int(v)) for k, v in saved.get("records", {}).items()}
             except (OSError, ValueError, TypeError, AttributeError):
                 pass
@@ -102,6 +114,64 @@ class Game:
         self.music_started = False
         self.buttons = []
         self.notice = ""
+        if self.audio_ok:
+            rate, _, channels = pg.mixer.get_init()
+            self.ui_sounds = {kind: pg.mixer.Sound(buffer=feedback_pcm(rate, channels, kind == "confirm")) for kind in ("hover", "confirm")}
+            lobby = ROOT / "assets/music/lobby.ogg"
+            if lobby.exists():
+                try:
+                    self.lobby_sound = pg.mixer.Sound(str(lobby))
+                    self.lobby_sound.set_volume(0.35)
+                except pg.error:
+                    pass
+
+    @property
+    def note_speed(self):
+        return 340 * self.scroll_speed
+
+    def adjust_scroll_speed(self, change):
+        self.scroll_speed = round(max(0.5, min(4.0, self.scroll_speed + change)), 1)
+        self.save()
+
+    def update_lobby(self):
+        if not self.lobby_sound or self.testing:
+            return
+        if self.state in ("menu", "songs", "help", "controls", "result"):
+            if self.lobby_channel is None or not self.lobby_channel.get_busy():
+                self.lobby_channel = self.lobby_sound.play(loops=-1)
+            if self.lobby_channel:
+                self.lobby_channel.set_volume(0 if self.muted else 1)
+        elif self.lobby_channel:
+            self.lobby_channel.stop()
+            self.lobby_channel = None
+
+    def splash(self, side, lane):
+        self.splashes.append((side, lane, self.song_time))
+        self.splashes = self.splashes[-64:]
+
+    def ui_feedback(self, confirm=False):
+        if not self.testing and not self.muted:
+            sound = self.ui_sounds.get("confirm" if confirm else "hover")
+            if sound:
+                sound.play()
+
+    def interactive_buttons(self, now):
+        mouse = self.to_canvas(pg.mouse.get_pos())
+        hovered = None
+        for index, (rect, _) in enumerate(self.buttons):
+            if rect.collidepoint(mouse):
+                hovered = (self.state, index)
+                pg.draw.line(self.canvas, (255, 255, 255), (rect.left, rect.bottom + 3), (rect.right, rect.bottom + 3), 4)
+                break
+        if hovered != self.hovered_button and hovered is not None:
+            self.ui_feedback()
+        self.hovered_button = hovered
+        if self.click_feedback:
+            rect, timestamp = self.click_feedback
+            if now - timestamp < 0.14:
+                pg.draw.rect(self.canvas, (255, 255, 255), rect.inflate(10, 10), 3, border_radius=6)
+            else:
+                self.click_feedback = None
 
     @property
     def mode_name(self):
@@ -131,12 +201,16 @@ class Game:
         if self.save_path:
             try:
                 temp = self.save_path.with_suffix(".tmp")
-                temp.write_text(json.dumps({"offset": self.offset, "records": self.records, "audience": self.audience, "bindings": self.bindings, "muted": self.muted, "fullscreen": self.fullscreen}), encoding="utf-8")
+                temp.write_text(json.dumps({"offset": self.offset, "records": self.records, "audience": self.audience, "bindings": self.bindings, "muted": self.muted, "fullscreen": self.fullscreen, "scroll_speed": self.scroll_speed}), encoding="utf-8")
                 temp.replace(self.save_path)
             except OSError:
                 self.notice = "Não foi possível guardar o recorde."
 
     def start(self):
+        if self.lobby_channel:
+            self.lobby_channel.stop()
+            self.lobby_channel = None
+        self.splashes.clear()
         self.meta, notes, self.duration = load_chart(ROOT / "charts" / self.song["easy" if self.easy else "normal"], self.easy)
         self.session = Session(notes)
         audio_name = self.meta.get("audio", "demo.wav")
@@ -197,6 +271,7 @@ class Game:
         self.state = "result"
 
     def update(self, now=None):
+        self.update_lobby()
         if self.state != "play":
             return
         now = time.perf_counter() if now is None else now
@@ -210,6 +285,7 @@ class Game:
             self.music_started = True
         self.song_time = raw + self.offset / 1000
         for note in self.session.advance(self.song_time):
+            self.splash("opponent", note.lane)
             until = max(self.song_time + 0.22, note.time + note.length)
             self.poses["opponent"] = (note.lane, until)
             self.opponent_flash[note.lane] = max(self.song_time + 0.12, note.time + note.length)
@@ -219,6 +295,11 @@ class Game:
             if note.side == "player" and note.hit and note.length and not note.hold_done and not note.hold_broken:
                 self.poses["player"] = (note.lane, self.song_time + 0.12)
                 self.flash[note.lane] = self.song_time + 0.08
+        held = self.held_lanes
+        if held:
+            lane = self.last_held_lane if self.last_held_lane in held else min(held)
+            self.poses["player"] = (lane, self.song_time + 0.12)
+        self.splashes = [s for s in self.splashes if 0 <= self.song_time - s[2] < 0.32]
         if raw >= self.duration + 0.4:
             self.finish()
 
@@ -248,12 +329,16 @@ class Game:
             x, y = self.to_canvas(event.pos)
             for rect, action in self.buttons:
                 if rect.collidepoint(x, y):
+                    self.ui_feedback(True)
+                    self.click_feedback = (rect.copy(), time.perf_counter())
                     action()
                     break
             return
         if event.type != pg.KEYDOWN:
             return
         key = event.key
+        if self.state not in ("play", "pause") and not self.capturing_key and key in (pg.K_UP, pg.K_DOWN, pg.K_LEFT, pg.K_RIGHT, pg.K_RETURN):
+            self.ui_feedback(key == pg.K_RETURN)
         if self.state == "controls" and self.capturing_key:
             if key == pg.K_ESCAPE:
                 self.capturing_key = False
@@ -323,11 +408,13 @@ class Game:
             if key == pg.K_ESCAPE:
                 self.state = "menu"
             elif key in (pg.K_UP, pg.K_DOWN):
-                self.option_selected = (self.option_selected + (1 if key == pg.K_DOWN else -1)) % 5
+                self.option_selected = (self.option_selected + (1 if key == pg.K_DOWN else -1)) % 6
             elif key == pg.K_RETURN:
                 self.activate_option(self.option_selected)
             elif key in (pg.K_LEFT, pg.K_RIGHT):
                 if self.option_selected == 1:
+                    self.adjust_scroll_speed(0.1 if key == pg.K_RIGHT else -0.1)
+                elif self.option_selected == 2:
                     self.offset = max(-250, min(250, self.offset + (10 if key == pg.K_RIGHT else -10)))
                     self.save()
                 else:
@@ -341,11 +428,15 @@ class Game:
         elif self.state == "play":
             if key in (pg.K_ESCAPE, pg.K_p):
                 self.pause()
-            elif key in self.keymap and self.song_time >= 0:
+            elif key in self.keymap:
                 self.pressed_keys.add(key)
                 lane = self.keymap[key]
+                self.last_held_lane = lane
+                if getattr(event, "repeat", False) or self.song_time < 0:
+                    return
                 self.flash[lane] = self.song_time + 0.12
                 if self.session.hit(lane, self.song_time):
+                    self.splash("player", lane)
                     self.poses["player"] = (lane, self.song_time + 0.22)
         elif self.state == "pause":
             if key in (pg.K_ESCAPE, pg.K_p, pg.K_RETURN, pg.K_SPACE):
@@ -456,13 +547,15 @@ class Game:
             self.state = "controls"
             self.notice = ""
         elif index == 1:
+            self.adjust_scroll_speed(0.1)
+        elif index == 2:
             self.offset = min(250, self.offset + 10)
             self.save()
-        elif index == 2:
-            self.event(pg.event.Event(pg.KEYDOWN, key=pg.K_F11))
         elif index == 3:
-            self.event(pg.event.Event(pg.KEYDOWN, key=pg.K_m))
+            self.event(pg.event.Event(pg.KEYDOWN, key=pg.K_F11))
         elif index == 4:
+            self.event(pg.event.Event(pg.KEYDOWN, key=pg.K_m))
+        elif index == 5:
             self.toggle_audience()
 
     def help(self):
@@ -470,18 +563,19 @@ class Game:
         d.menu_backdrop(pink=True)
         d.lettering("OPTIONS", 60, PAPER, (640, 75), -3)
         rows = [("CONTROLS", "ALTERAR TECLAS"),
+                ("SCROLL SPEED", f"< {self.scroll_speed:.1f}x >"),
                 ("NOTE OFFSET", f"< {self.offset:+d} ms >"),
                 ("FULLSCREEN", "ON" if self.fullscreen else "OFF"),
                 ("SOUND", "OFF" if self.muted else "ON"),
                 ("CROWD", "ON" if self.audience == "crowd" else "OFF")]
         for i, (label, value) in enumerate(rows):
-            y = 220 + i * 83
+            y = 190 + i * 72
             active = self.option_selected == i
             rect = d.lettering(label, 39 if active else 34, PAPER if active else (205, 125, 167), (400, y), -2 if active else 0)
             d.text(value, 25, INK, (820, y), "center", True)
             self.buttons.append((rect.union(pg.Rect(690, y - 26, 400, 52)), lambda i=i: self.activate_option(i)))
         d.text("SETAS escolher / ajustar   •   ENTER abrir / alternar   •   ESC voltar", 19, INK, (640, 666), "center", True)
-        d.text("Offset: - e + também ajustam o áudio em 10 ms.", 17, INK, (640, 703), "center")
+        d.text("Scroll Speed: espaçamento das notas. Offset: ajuste de áudio em ms.", 17, INK, (640, 703), "center")
 
     def controls_screen(self):
         d = self.draw
@@ -521,7 +615,7 @@ class Game:
         self.canvas.blit(shade, (0, 0))
         d.text("ADVERSÁRIO / BYTE", 15, PAPER, (325, 83), "center", True)
         d.text("TU / NOVA", 15, LIME, (955, 83), "center", True)
-        speed = 250 if self.easy else 340
+        speed = self.note_speed
         old_clip = self.canvas.get_clip()
         self.canvas.set_clip(pg.Rect(100, 70, 1080, 552))
         for note in session.notes:
@@ -545,23 +639,25 @@ class Game:
         self.canvas.set_clip(old_clip)
         for side, positions, flashes in (("opponent", OPPONENT_X, self.opponent_flash), ("player", PLAYER_X, self.flash)):
             for lane, x in enumerate(positions):
-                lit = flashes[lane] > t
-                if lit:
-                    pg.draw.circle(self.canvas, LANES[lane], (x, RECEPTOR_Y), 49, 2)
-                d.arrow(x, RECEPTOR_Y, lane, LANES[lane] if lit else (157, 173, 186), 1.8, not lit)
+                held = side == "player" and lane in self.held_lanes
+                lit = held or flashes[lane] > t
+                d.arrow(x, RECEPTOR_Y, lane, LANES[lane] if lit else (157, 173, 186), 1.85 if held else 1.8, not lit)
                 if side == "player":
                     d.text(self.key_label(lane), 13, PAPER, (x, 188), "center", True)
+        for side, lane, timestamp in self.splashes:
+            x = (PLAYER_X if side == "player" else OPPONENT_X)[lane]
+            d.note_splash(x, RECEPTOR_Y, lane, t - timestamp)
         if t < 0:
             count = max(1, math.ceil(-t / (60 / self.meta["bpm"])))
             d.text(str(count), 105, LIME, (640, 272), "center", True)
         elif t < 0.45:
             d.text("VAI!", 72, LIME, (640, 268), "center", True)
         elif session.feedback_until > t:
-            color = CORAL if session.feedback in ("CONTINUA!", "SEGURA A TECLA!") else LIME
-            d.panel((481, 220, 318, 83), (16, 24, 34), 16)
-            d.text(session.feedback, 25, color, (640, 247), "center", True)
+            age = t - (session.feedback_until - 0.55)
+            color, jump, size, angle = judgement_style(session.feedback, age)
+            d.lettering(session.feedback, size, color, (640, 250 + jump), angle)
             if session.combo >= 2:
-                d.text(f"{session.combo}x COMBO", 20, PAPER, (640, 281), "center", True)
+                d.text(f"{session.combo:03d} COMBO", 23, color, (640, 292 + jump), "center", True)
         # Song header, progress and the classic two-sided health bar.
         d.panel((0, 0, 1280, 62), (12, 19, 29), 0)
         d.text(self.meta["title"].upper(), 26, PAPER, (35, 14), bold=True)
@@ -634,6 +730,7 @@ class Game:
                 self.pause_overlay()
         elif self.state == "result":
             self.result()
+        self.interactive_buttons(t)
         width, height = self.window.get_size()
         ratio = min(width / 1280, height / 720)
         size = (max(1, int(1280 * ratio)), max(1, int(720 * ratio)))

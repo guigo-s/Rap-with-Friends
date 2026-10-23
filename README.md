@@ -1,5 +1,7 @@
 # Rap with Friends
 
+**Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental boom-bap original em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos e pose acompanham as teclas até serem soltas, inclusive antes da contagem terminar; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
+
 ![Menu principal](docs/previews/menu.png)
 
 ![Configuração de teclas](docs/previews/controls.png)

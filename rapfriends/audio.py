@@ -7,6 +7,68 @@ import sys
 import wave
 
 
+def feedback_pcm(rate=22050, channels=1, confirm=False):
+    pcm = array("h")
+    duration = 0.075 if confirm else 0.035
+    for i in range(int(rate * duration)):
+        t = i / rate
+        frequency = (700 + 550 * t / duration) if confirm else 520
+        value = int(math.sin(math.tau * frequency * t) * (1 - t / duration) ** 2 * 4000)
+        pcm.extend([value] * channels)
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    return pcm.tobytes()
+
+
+def generate_lobby(path: Path, rate=22050):
+    """Original 8-bar, 92 BPM swung boom-bap loop, without external samples."""
+    bpm, beats = 92, 32
+    step = 60 / bpm
+    size = round(beats * step * rate)
+    samples = array("f", [0]) * size
+    rng = random.Random(983)
+
+    def voice(beat, duration, frequency, volume, kind):
+        start = round(beat * step * rate)
+        phase = 0.0
+        for i in range(round(duration * rate)):
+            t = i / rate
+            envelope = min(1, t / 0.004) * math.exp(-t * (12 if kind in ("kick", "snare") else 7))
+            if kind == "kick":
+                phase += math.tau * (43 + 100 * math.exp(-t * 45)) / rate
+                value = math.sin(phase)
+            elif kind == "snare":
+                value = rng.uniform(-1, 1) * 0.75 + math.sin(math.tau * 175 * t) * 0.25
+            elif kind == "hat":
+                value = rng.uniform(-1, 1) * math.exp(-t * 60)
+            else:
+                value = math.sin(math.tau * frequency * t) + 0.16 * math.sin(math.tau * frequency * 2 * t)
+            samples[(start + i) % size] += value * envelope * volume
+
+    roots = (65.406, 58.27, 51.913, 58.27)
+    for bar in range(8):
+        base, root = bar * 4, roots[bar % 4]
+        for beat in (0, 1.75, 2.5):
+            voice(base + beat, 0.35, 0, 0.60, "kick")
+        for beat in (1, 3):
+            voice(base + beat + 0.025, 0.20, 0, 0.32, "snare")
+        for i in range(8):
+            voice(base + i // 2 + (0.58 if i % 2 else 0), 0.08, 0, 0.12 if i % 2 == 0 else 0.075, "hat")
+        for beat in (0, 1.75, 2.5, 3.5):
+            voice(base + beat, 0.35, root, 0.25, "bass")
+        for ratio in (4, 4.75, 6, 7):
+            voice(base + 0.12, 0.72, root * ratio, 0.045, "keys")
+        for beat, ratio in ((1.5, 8), (2.75, 6), (3.58, 7)):
+            voice(base + beat, 0.17, root * ratio, 0.075, "keys")
+    pcm = array("h", (round(math.tanh(value) * 26000) for value in samples))
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as output:
+        output.setparams((1, 2, rate, 0, "NONE", "not compressed"))
+        output.writeframes(pcm.tobytes())
+
+
 def generate_demo(path: Path, bpm=112, beats=96, rate=22050):
     beat_seconds = 60 / bpm
     samples = array("f", [0.0]) * int((beats * beat_seconds + 0.3) * rate)

@@ -84,6 +84,21 @@ def main():
             path = args.output / "character-bounce.gif"
             bounce_frames[0].save(path, save_all=True, append_images=bounce_frames[1:], duration=[40,40,40,40,40,50]*2, loop=0, disposal=2)
             exported.append(path)
+            effect_frames = []
+            game.audience = "crowd"
+            origin = prepare(game, "headache", 44, 0.65)
+            for index in range(15):
+                game.update(origin + 44 + index / 30)
+                game.session.feedback = ("PERFEITO", "BOA", "QUASE")[(index // 5) % 3]
+                age = (index % 5) / 30
+                game.session.feedback_until = game.song_time - age + 0.55
+                game.splashes = [("player", (index // 5) % 4, game.song_time - age)]
+                game.render()
+                image = Image.frombytes("RGB", game.canvas.get_size(), pg.image.tobytes(game.canvas, "RGB"))
+                effect_frames.append(image.resize((768, 432)))
+            path = args.output / "hit-effects.gif"
+            effect_frames[0].save(path, save_all=True, append_images=effect_frames[1:], duration=[30,30,40]*5, loop=0, disposal=2)
+            exported.append(path)
         for path in exported:
             print(f"Preview: {path.name} ({path.stat().st_size} bytes)")
             if args.emit_base64:

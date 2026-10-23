@@ -24,6 +24,7 @@ class Painter:
         self.sprites = {}
         self.stages = {}
         self.park_stages = {}
+        self.crowd_layer = None
         for audience in ("crowd", "empty"):
             path = root / "assets" / "stages" / f"park-{audience}.jpg"
             if path.exists():
@@ -34,6 +35,28 @@ class Painter:
                 back = pg.Surface((1280, 720))
                 back.blit(art, art.get_rect(midbottom=(640, 720)))
                 self.park_stages[audience] = back
+        if {"crowd", "empty"} <= self.park_stages.keys():
+            crowd, empty = self.park_stages["crowd"], self.park_stages["empty"]
+            delta = crowd.copy()
+            delta.blit(empty, (0, 0), special_flags=pg.BLEND_RGB_SUB)
+            reverse = empty.copy()
+            reverse.blit(crowd, (0, 0), special_flags=pg.BLEND_RGB_SUB)
+            delta.blit(reverse, (0, 0), special_flags=pg.BLEND_RGB_MAX)
+            changed = pg.mask.from_threshold(delta, (0, 0, 0), (25, 25, 25))
+            changed.invert()
+            mask = pg.Mask((1280, 720))
+            for component in changed.connected_components(2000):
+                mask.draw(component, (0, 0))
+            expanded = pg.Mask(mask.get_size())
+            for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
+                expanded.draw(mask, (dx, dy))
+            layer = pg.Surface((1280, 720), pg.SRCALPHA)
+            layer.blit(crowd, (0, 0))
+            alpha = expanded.to_surface(setcolor=(255, 255, 255, 255), unsetcolor=(255, 255, 255, 0))
+            layer.blit(alpha, (0, 0), special_flags=pg.BLEND_RGBA_MULT)
+            bounds = layer.get_bounding_rect()
+            if bounds.width and bounds.height:
+                self.crowd_layer = (layer.subsurface(bounds).copy(), bounds)
         self.arrow_images = {}
         self.arrow_cache = {}
         self.icons = {}
@@ -174,6 +197,26 @@ class Painter:
                 pg.draw.circle(self.s, INK, (x + round(dx * 2 * scale), y - round(6 * scale)), 3)
             pg.draw.line(self.s, INK, (x - round(10 * scale), y + round(12 * scale)), (x + round(10 * scale), y + round(12 * scale)), 3)
 
+    def note_splash(self, x, y, lane, age):
+        if not 0 <= age < 0.32:
+            return
+        phase = age / 0.32
+        tile = pg.Surface((220, 220), pg.SRCALPHA)
+        color = (*LANES[lane], round(255 * (1 - phase) ** 0.6))
+        for i in range(10):
+            angle = i * math.tau / 10 + lane * 0.4
+            distance = 23 + phase * (56 + i % 3 * 9)
+            cx, cy = 110 + math.cos(angle) * distance, 110 + math.sin(angle) * distance
+            length = (19 + i % 3 * 7) * (1 - phase * 0.7)
+            width = 5 * (1 - phase * 0.7)
+            dx, dy = math.cos(angle), math.sin(angle)
+            points = [(cx + dx * length, cy + dy * length), (cx - dy * width, cy + dx * width),
+                      (cx - dx * length * 0.3, cy - dy * length * 0.3), (cx + dy * width, cy - dx * width)]
+            pg.draw.polygon(tile, color, points)
+            if i % 2 == 0:
+                pg.draw.line(tile, (255, 255, 255, color[3]), (cx, cy), (cx + dx * length * 0.5, cy + dy * length * 0.5), 2)
+        self.s.blit(tile, (round(x - 110), round(y - 110)))
+
     def health_bar(self, health, beat):
         """Square black frame and the reference's red/lime tug-of-war fill."""
         health = max(0.0, min(1.0, health))
@@ -200,7 +243,14 @@ class Painter:
     def stage(self, beat, theme="headache", audience="crowd"):
         """Original alley stage: city, brick wall, neon, speakers and perspective floor."""
         if audience in self.park_stages:
-            self.s.blit(self.park_stages[audience], (0, 0))
+            if audience == "crowd" and self.crowd_layer:
+                self.s.blit(self.park_stages["empty"], (0, 0))
+                layer, bounds = self.crowd_layer
+                scale = 1 - 0.035 * math.exp(-9 * (beat - math.floor(beat)))
+                bounced = pg.transform.smoothscale(layer, (bounds.width, max(1, round(bounds.height * scale))))
+                self.s.blit(bounced, bounced.get_rect(midbottom=bounds.midbottom))
+            else:
+                self.s.blit(self.park_stages[audience], (0, 0))
             return
         if theme not in self.stages:
             back = pg.Surface((1280, 720))
