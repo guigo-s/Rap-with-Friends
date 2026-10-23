@@ -95,13 +95,21 @@ def main():
                 game.splashes = [("player", (index // 5) % 4, game.song_time - age)]
                 game.render()
                 image = Image.frombytes("RGB", game.canvas.get_size(), pg.image.tobytes(game.canvas, "RGB"))
-                effect_frames.append(image.resize((768, 432)))
+                effect_frames.append(image.resize((512, 288)))
+            contact = Image.new("RGB", (512, 288 * len(effect_frames)))
+            for index, frame in enumerate(effect_frames):
+                contact.paste(frame, (0, index * 288))
+            palette = contact.quantize(colors=128)
+            effect_frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in effect_frames]
             path = args.output / "hit-effects.gif"
             effect_frames[0].save(path, save_all=True, append_images=effect_frames[1:], duration=[30,30,40]*5, loop=0, disposal=2)
             exported.append(path)
         for path in exported:
             print(f"Preview: {path.name} ({path.stat().st_size} bytes)")
             if args.emit_base64:
+                # Keep CI logs small enough for the GitHub connector to read.
+                if path.name not in ("hit-effects.gif", "options.png", "gameplay-headache.png"):
+                    continue
                 data = base64.b64encode(path.read_bytes()).decode("ascii")
                 chunks = [data[i:i + 7000] for i in range(0, len(data), 7000)]
                 for index, chunk in enumerate(chunks):
