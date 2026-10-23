@@ -2,6 +2,14 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Parque da artista e jogadora — 23/10/2026
+
+Código: `d4389f16e1f57492ce3864697b6299b236d03a38`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39983716282) passou: 21 testes, 16 batalhas automáticas, instalação e capturas do parque com e sem plateia.
+
+Os dois JPG originais estão em `assets/stages`. O enquadramento preserva a proporção e prioriza o gramado. C alterna a plateia sem interromper a música, com preferência guardada; há também botão na seleção de faixas. A jogadora usa cinco poses estáticas transparentes em `assets/characters/player`, incluindo a pose direita corrigida. O carregador mantém os pés no chão apesar da margem transparente dos PNGs. O adversário ainda é o personagem provisório Byte.
+
+Os testes verificam a presença das duas artes e cinco poses, a troca de cenário durante o jogo e a gravação da preferência. As prévias em `docs/previews` foram exportadas pelo jogo nesta versão.
+
 ## Barra de vida da referência e ícones maiores — 21/10/2026
 
 Código: `dcc6e95d3a75ac6a94d4011685182117ff615c13`. O [teste Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/39641705714) passou com 19 testes, 16 batalhas automáticas, instalação e capturas reais do jogo.
