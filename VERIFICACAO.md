@@ -2,6 +2,14 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Dois frames nas poses normais — 23/10/2026
+
+Código: `086b7602bf213633044505aef629e551688eea3a`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40033439269): **33 testes e 16 batalhas automáticas aprovados**, incluindo instalação independente e exportação de capturas.
+
+Idle, esquerda, baixo, cima e direita agora carregam dois PNGs por pose. O primeiro é uma cópia exata do PNG aprovado; o segundo foi gerado com assistência de IA usando as cinco poses atuais como referência, com transparência e movimento secundário. Ambos têm canvas 512 × 512, os mesmos limites por pose e apoio em y=486. Os PNGs estáticos continuam disponíveis como fallback. As poses normais usam a mesma cadência de quatro trocas por beat das reações de erro; idle mantém o movimento do metrônomo. Acertos reiniciam a animação, inclusive quando repetem a mesma direção; sustains continuam a pose sem reiniciar em cada atualização.
+
+O teste de renderização verifica dois frames distintos por pose e o alinhamento vertical. A prévia silenciosa `docs/previews/normal-animations.gif` mostra os dez PNGs em cinco ciclos de dois frames; ela é uma montagem das artes, não uma gravação da gameplay. O teste gráfico do Windows carrega os mesmos arquivos no renderer do jogo.
+
 ## HUD limpa, metrônomo e frames de erro — 23/10/2026
 
 Código do jogo: `7dcf31beb88684fb2d5e502a84085b725fb86e34`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40031128764): **33 testes e 16 batalhas automáticas aprovados**, com instalação, menus e exportação de capturas.
