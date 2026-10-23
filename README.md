@@ -1,5 +1,9 @@
 # Rap with Friends
 
+Em **Options → Controls**, há duas teclas por direção. Usa as setas para selecionar uma célula e Enter para capturar a nova tecla, ou clica nela. Esc cancela; Backspace restaura WASD e setas. Conflitos trocam as duas teclas. Atalhos do sistema/menu são reservados. As escolhas são guardadas, utilizadas nos acertos e sustains e mostradas durante o jogo. Options também permite ajustar o offset de áudio, tela inteira, som e plateia.
+
+Interface inspirada no FNF: menu principal com Story Mode, Freeplay e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. Os personagens comprimem na batida e recuperam a altura com os pés apoiados; os PNG continuam a ser poses estáticas, sem animação separada da cabeça. Os recordes dos mapas novos são separados dos antigos.
+
 O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia. Pressiona **C** para alternar, inclusive durante a música, ou usa o botão **CENÁRIO** na seleção de faixas. A preferência é guardada. A jogadora já usa as cinco poses PNG criadas com base nas referências da equipa (idle, esquerda, baixo, cima e direita); são poses estáticas, com movimento no ritmo do jogo.
 
 ![Parque sem plateia](docs/previews/gameplay-sem-plateia.png)

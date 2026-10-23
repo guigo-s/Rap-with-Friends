@@ -2247,5 +2247,9 @@
       "side": "player",
       "length": 0.45
     }
-  ]
+  ],
+  "source_difficulty": "normal",
+  "source_file": "charts/source-fnf/nerves.json",
+  "source_sha256": "8a1d99dacdc1ca57a33db371a208ce296ea4e7147211b54f53c9ec83a4564c26",
+  "preserve_all_notes": true
 }

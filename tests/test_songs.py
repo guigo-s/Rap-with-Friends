@@ -9,6 +9,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SongTests(unittest.TestCase):
+    def test_garcello_difficulties_preserve_the_source_normal_and_hard_notes(self):
+        import hashlib
+        for song in ("headache", "nerves", "release"):
+            for rwf, fnf in (("easy", "normal"), ("normal", "hard")):
+                filename = f"{song}{'-easy' if rwf == 'easy' else ''}.json"
+                meta, notes, duration = load_chart(ROOT / "charts" / filename, rwf == "easy")
+                source = ROOT / meta["source_file"]
+                self.assertEqual(meta["source_difficulty"], fnf)
+                self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), meta["source_sha256"])
+                converted = convert(json.loads(source.read_text()), song, duration, rwf)
+                self.assertEqual(meta["notes"], converted["notes"])
+                self.assertEqual(len(notes), len(converted["notes"]))
+                for actual, expected in zip(notes, converted["notes"]):
+                    self.assertAlmostEqual(actual.time, expected["beat"] * 60 / meta["bpm"], places=7)
+                    self.assertEqual((actual.lane, actual.side, actual.length), (expected["lane"], expected["side"], expected["length"]))
+
     def test_ogg_starts_with_vorbis_audio_not_an_embedded_cover_video(self):
         for name in ("headache", "nerves", "release"):
             with self.subTest(song=name), (ROOT / "assets/music" / f"{name}.ogg").open("rb") as audio:

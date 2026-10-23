@@ -2,6 +2,8 @@
 
 ## Smoke 'Em Out Struggle / Garcello
 
+Correspondência de dificuldade no RWF: Fácil usa o JSON Normal do mod; Normal usa o JSON Hard. Cópias dos seis JSON e hashes estão em `charts/source-fnf` e nos mapas convertidos. A interface é redesenhada em Pygame com inspiração no FNF, sem reutilizar logotipo, fonte Alphabet ou sprites de menu do jogo original.
+
 - **Música:** atsuover.
 - **Mod e personagem Garcello:** atsuover e Rageminer.
 - **Faixas:** Headache, Nerves e Release, dos três MP3 fornecidos pelo responsável deste projeto. Foram convertidos para OGG para utilização no jogo; a música mantém a mistura com as vozes dos dois lados.

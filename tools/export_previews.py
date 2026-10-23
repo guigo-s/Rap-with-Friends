@@ -42,6 +42,13 @@ def main():
     game = Game(testing=True)
     exported = []
     try:
+        for screen, story, filename in (("menu", False, "menu.png"), ("songs", False, "freeplay.png"), ("songs", True, "story-mode.png"), ("help", False, "options.png"), ("controls", False, "controls.png")):
+            game.state, game.story_mode = screen, story
+            game.render()
+            path = args.output / filename
+            pg.image.save(game.canvas, str(path))
+            exported.append(path)
+        game.story_mode = False
         for song_id, timestamp, health in (("headache", 44.2, 0.65), ("nerves", 33.7, 0.18), ("release", 67.2, 0.8)):
             prepare(game, song_id, timestamp, health)
             path = args.output / f"gameplay-{song_id}.png"
@@ -66,6 +73,16 @@ def main():
                 frames.append(Image.frombytes("RGB", hud.get_size(), pg.image.tobytes(hud, "RGB")))
             path = args.output / "health-pulse.gif"
             frames[0].save(path, save_all=True, append_images=frames[1:], duration=50, loop=0, disposal=2)
+            exported.append(path)
+            bounce_frames = []
+            for index in range(12):
+                beat = index / 12
+                game.draw.stage(beat, audience="empty")
+                game.draw.stage_character("player", 980, 624, beat)
+                area = game.canvas.subsurface(pg.Rect(750, 220, 500, 410))
+                bounce_frames.append(Image.frombytes("RGB", area.get_size(), pg.image.tobytes(area, "RGB")))
+            path = args.output / "character-bounce.gif"
+            bounce_frames[0].save(path, save_all=True, append_images=bounce_frames[1:], duration=[40,40,40,40,40,50]*2, loop=0, disposal=2)
             exported.append(path)
         for path in exported:
             print(f"Preview: {path.name} ({path.stat().st_size} bytes)")

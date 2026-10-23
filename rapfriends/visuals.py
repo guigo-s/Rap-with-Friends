@@ -20,6 +20,7 @@ class Painter:
     def __init__(self, surface, root):
         self.s = surface
         self.fonts = {}
+        self.letter_cache = {}
         self.sprites = {}
         self.stages = {}
         self.park_stages = {}
@@ -90,6 +91,37 @@ class Painter:
         image = self.fonts[key].render(str(value), True, color)
         rect = image.get_rect(**{anchor: pos})
         self.s.blit(image, rect)
+        return rect
+
+    def menu_backdrop(self, pink=False):
+        key = "menu-pink" if pink else "menu-yellow"
+        if key not in self.stages:
+            back = pg.Surface((1280, 720))
+            if self.park_stages:
+                back.blit(pg.transform.grayscale(self.park_stages["empty"]), (0, 0))
+                back.fill((245, 118, 185) if pink else (250, 208, 58), special_flags=pg.BLEND_RGB_MULT)
+                veil = pg.Surface((1280, 720), pg.SRCALPHA)
+                veil.fill((245, 118, 185, 170) if pink else (250, 208, 58, 185))
+                back.blit(veil, (0, 0))
+            else:
+                back.fill((225, 111, 170) if pink else (245, 199, 48))
+            self.stages[key] = back
+        self.s.blit(self.stages[key], (0, 0))
+
+    def lettering(self, value, size, color, pos, angle=0):
+        key = (value, size, color, angle)
+        if key not in self.letter_cache:
+            font = pg.font.SysFont("impact,dejavusans,arial", size, bold=True)
+            face = font.render(value, True, color)
+            edge = font.render(value, True, (12, 10, 17))
+            tile = pg.Surface((face.get_width() + 20, face.get_height() + 20), pg.SRCALPHA)
+            for dx, dy in ((-6, 0), (6, 0), (0, -6), (0, 6), (-4, -4), (4, -4), (-4, 4), (4, 4)):
+                tile.blit(edge, (10 + dx, 10 + dy))
+            tile.blit(face, (10, 10))
+            self.letter_cache[key] = pg.transform.rotate(tile, angle)
+        tile = self.letter_cache[key]
+        rect = tile.get_rect(center=pos)
+        self.s.blit(tile, rect)
         return rect
 
     def panel(self, rect, color, radius=18, border=None):
@@ -232,8 +264,25 @@ class Painter:
         scaled = pg.transform.smoothscale(sprite, (432, 419))
         target.blit(scaled, scaled.get_rect(midbottom=(x, y)))
 
+    @staticmethod
+    def bounce_scale(beat):
+        return 1 - 0.065 * math.exp(-9 * (beat - math.floor(beat)))
+
     def character(self, who, x, y, beat, lane=None):
-        bob = int(math.sin(beat * math.tau) * 5)
+        target = self.s
+        frame = pg.Surface((320, 320), pg.SRCALPHA)
+        self.s = frame
+        try:
+            self._character_frame(who, 160, 300, beat, lane)
+        finally:
+            self.s = target
+        height = round(320 * self.bounce_scale(beat))
+        bounced = pg.transform.smoothscale(frame, (320, height))
+        bottom = bounced.get_bounding_rect().bottom
+        target.blit(bounced, (round(x - 160), round(y - bottom)))
+
+    def _character_frame(self, who, x, y, beat, lane=None):
+        bob = 0
         state = ("left", "down", "up", "right")[lane] if lane is not None else "idle"
         actual = state if (who, state) in self.sprites else "idle"
         frames = self.sprites.get((who, actual))

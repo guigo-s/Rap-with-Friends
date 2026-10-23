@@ -3123,5 +3123,9 @@
       "side": "player",
       "length": 0.312
     }
-  ]
+  ],
+  "source_difficulty": "normal",
+  "source_file": "charts/source-fnf/release.json",
+  "source_sha256": "03851504db977524bead771fa27eac6117fee5c755242575cf528815877d3d8d",
+  "preserve_all_notes": true
 }

@@ -22,10 +22,13 @@ except ImportError:
 
 from rapfriends.audio import generate_demo
 from rapfriends.model import Session, load_chart
+from rapfriends.controls import validate_bindings, rebind
 from rapfriends.visuals import Painter, INK, PAPER, MUTED, CORAL, LIME, CYAN, PURPLE, LANES
 
 KEYS = {pg.K_LEFT: 0, pg.K_a: 0, pg.K_DOWN: 1, pg.K_s: 1,
         pg.K_UP: 2, pg.K_w: 2, pg.K_RIGHT: 3, pg.K_d: 3}
+DEFAULT_BINDINGS = [[pg.K_a, pg.K_LEFT], [pg.K_s, pg.K_DOWN], [pg.K_w, pg.K_UP], [pg.K_d, pg.K_RIGHT]]
+RESERVED_KEYS = {pg.K_ESCAPE, pg.K_RETURN, pg.K_KP_ENTER, pg.K_BACKSPACE, pg.K_F11, pg.K_c, pg.K_m, pg.K_p}
 PLAYER_X = (790, 900, 1010, 1120)
 OPPONENT_X = (160, 270, 380, 490)
 LANE_X = PLAYER_X
@@ -63,10 +66,14 @@ class Game:
         self.state = "menu"
         self.selected = 0
         self.easy = True
+        self.story_mode = False
         self.catalog = json.loads((ROOT / "charts" / "catalog.json").read_text(encoding="utf-8"))
         self.song_index = 0
         self.muted = False
         self.offset = 0
+        self.bindings = [row[:] for row in DEFAULT_BINDINGS]
+        self.binding_row = self.binding_slot = self.option_selected = 0
+        self.capturing_key = False
         self.audience = "crowd"
         self.records = {}
         self.save_path = None if testing else data_directory() / "progress.json"
@@ -74,6 +81,11 @@ class Game:
             try:
                 saved = json.loads(self.save_path.read_text(encoding="utf-8"))
                 if isinstance(saved, dict):
+                    self.bindings = validate_bindings(saved.get("bindings"), DEFAULT_BINDINGS, RESERVED_KEYS)
+                    self.muted = saved.get("muted") is True
+                    if saved.get("fullscreen") is True and not testing:
+                        self.fullscreen = True
+                        self.window = pg.display.set_mode((0, 0), pg.FULLSCREEN)
                     if saved.get("audience") in ("crowd", "empty"):
                         self.audience = saved["audience"]
                     self.offset = max(-250, min(250, int(saved.get("offset", 0))))
@@ -102,17 +114,24 @@ class Game:
     @property
     def record_key(self):
         mode = "easy" if self.easy else "normal"
-        return mode if self.song["id"] == "demo" else f"{self.song['id']}:{mode}"
+        return mode if self.song["id"] == "demo" else f"{self.song['id']}:{mode}:fnf-v2"
 
     @property
     def held_lanes(self):
-        return {KEYS[key] for key in self.pressed_keys if key in KEYS}
+        return {self.keymap[key] for key in self.pressed_keys if key in self.keymap}
+
+    @property
+    def keymap(self):
+        return {key: lane for lane, row in enumerate(self.bindings) for key in row}
+
+    def key_label(self, lane):
+        return " / ".join(pg.key.name(key).upper() for key in self.bindings[lane])
 
     def save(self):
         if self.save_path:
             try:
                 temp = self.save_path.with_suffix(".tmp")
-                temp.write_text(json.dumps({"offset": self.offset, "records": self.records, "audience": self.audience}), encoding="utf-8")
+                temp.write_text(json.dumps({"offset": self.offset, "records": self.records, "audience": self.audience, "bindings": self.bindings, "muted": self.muted, "fullscreen": self.fullscreen}), encoding="utf-8")
                 temp.replace(self.save_path)
             except OSError:
                 self.notice = "Não foi possível guardar o recorde."
@@ -204,12 +223,12 @@ class Game:
             self.finish()
 
     def menu_action(self, index):
-        if index == 0:
+        if index in (0, 1):
+            self.story_mode = index == 0
+            self.song_index = 0
             self.state = "songs"
-        elif index == 1:
-            self.state = "help"
         elif index == 2:
-            self.running = False
+            self.state = "help"
 
     def toggle_audience(self):
         self.audience = "empty" if self.audience == "crowd" else "crowd"
@@ -235,15 +254,44 @@ class Game:
         if event.type != pg.KEYDOWN:
             return
         key = event.key
+        if self.state == "controls" and self.capturing_key:
+            if key == pg.K_ESCAPE:
+                self.capturing_key = False
+                self.notice = "Troca cancelada."
+            elif rebind(self.bindings, self.binding_row, self.binding_slot, key, RESERVED_KEYS):
+                self.capturing_key = False
+                self.pressed_keys.clear()
+                self.notice = "Tecla salva. Se já estava em uso, as duas teclas foram trocadas."
+                self.save()
+            else:
+                self.notice = "Tecla reservada ao menu ou a atalhos. Escolhe outra; ESC cancela."
+            return
+        if self.state == "controls":
+            if key == pg.K_ESCAPE:
+                self.state = "help"
+            elif key == pg.K_UP:
+                self.binding_row = (self.binding_row - 1) % 4
+            elif key == pg.K_DOWN:
+                self.binding_row = (self.binding_row + 1) % 4
+            elif key in (pg.K_LEFT, pg.K_RIGHT):
+                self.binding_slot = 1 - self.binding_slot
+            elif key == pg.K_RETURN:
+                self.capturing_key = True
+                self.notice = "Pressiona a nova tecla; ESC cancela."
+            elif key == pg.K_BACKSPACE:
+                self.reset_bindings()
+            return
         if key == pg.K_F11:
             self.fullscreen = not self.fullscreen
             self.window = pg.display.set_mode((0, 0), pg.FULLSCREEN) if self.fullscreen else pg.display.set_mode((1280, 720), pg.RESIZABLE)
+            self.save()
         elif key == pg.K_c:
             self.toggle_audience()
         elif key == pg.K_m:
             self.muted = not self.muted
             if self.audio_ok:
                 pg.mixer.music.set_volume(0 if self.muted else 0.7)
+            self.save()
         elif self.state == "menu":
             if key in (pg.K_UP, pg.K_w):
                 self.selected = (self.selected - 1) % 3
@@ -256,7 +304,12 @@ class Game:
             elif key == pg.K_ESCAPE:
                 self.running = False
         elif self.state == "songs":
-            if key in (pg.K_UP, pg.K_w):
+            if self.story_mode and key in (pg.K_RETURN, pg.K_SPACE):
+                self.song_index = 0
+                self.start()
+            elif self.story_mode and key in (pg.K_UP, pg.K_DOWN, pg.K_w, pg.K_s):
+                pass
+            elif key in (pg.K_UP, pg.K_w):
                 self.song_index = (self.song_index - 1) % len(self.catalog)
             elif key in (pg.K_DOWN, pg.K_s):
                 self.song_index = (self.song_index + 1) % len(self.catalog)
@@ -267,8 +320,18 @@ class Game:
             elif key == pg.K_ESCAPE:
                 self.state = "menu"
         elif self.state == "help":
-            if key in (pg.K_ESCAPE, pg.K_RETURN):
+            if key == pg.K_ESCAPE:
                 self.state = "menu"
+            elif key in (pg.K_UP, pg.K_DOWN):
+                self.option_selected = (self.option_selected + (1 if key == pg.K_DOWN else -1)) % 5
+            elif key == pg.K_RETURN:
+                self.activate_option(self.option_selected)
+            elif key in (pg.K_LEFT, pg.K_RIGHT):
+                if self.option_selected == 1:
+                    self.offset = max(-250, min(250, self.offset + (10 if key == pg.K_RIGHT else -10)))
+                    self.save()
+                else:
+                    self.activate_option(self.option_selected)
             elif key in (pg.K_EQUALS, pg.K_KP_PLUS, pg.K_PLUS):
                 self.offset = min(250, self.offset + 10)
                 self.save()
@@ -278,9 +341,9 @@ class Game:
         elif self.state == "play":
             if key in (pg.K_ESCAPE, pg.K_p):
                 self.pause()
-            elif key in KEYS and self.song_time >= 0:
+            elif key in self.keymap and self.song_time >= 0:
                 self.pressed_keys.add(key)
-                lane = KEYS[key]
+                lane = self.keymap[key]
                 self.flash[lane] = self.song_time + 0.12
                 if self.session.hit(lane, self.song_time):
                     self.poses["player"] = (lane, self.song_time + 0.22)
@@ -294,8 +357,10 @@ class Game:
                 self.stop_music()
                 self.state = "menu"
         elif self.state == "result":
-            if key in (pg.K_RETURN, pg.K_r, pg.K_SPACE):
+            if key == pg.K_r:
                 self.start()
+            elif key in (pg.K_RETURN, pg.K_SPACE):
+                self.result_action()
             elif key == pg.K_ESCAPE:
                 self.state = "menu"
 
@@ -321,31 +386,19 @@ class Game:
 
     def menu(self, t):
         d = self.draw
-        d.panel((48, 40, 252, 32), CORAL, 7)
-        d.text("FEITO PARA A NOSSA ESCOLA", 14, INK, (174, 56), "center", True)
-        d.text("RAP WITH", 78, PAPER, (46, 110), bold=True)
-        d.text("FRIENDS", 92, LIME, (43, 193), bold=True)
-        d.text("O teu ritmo. A nossa comunidade.", 23, PAPER, (50, 319))
-        d.text("Uma batalha musical feita em Python.", 19, MUTED, (50, 357))
-        for i, label in enumerate(("JOGAR", "COMO JOGAR", "SAIR")):
-            self.button(label, (50, 410 + i * 65, 410, 52), lambda i=i: self.menu_action(i), self.selected == i)
-        rect = pg.Rect(50, 612, 410, 33)
-        d.text(f"<   {self.mode_name}   >", 18, CYAN, rect.center, "center", True)
-        self.buttons.append((rect, lambda: setattr(self, "easy", not self.easy)))
-        d.panel((598, 88, 634, 548), (32, 36, 47), 28, (62, 66, 78))
-        d.text("GARCELLO / 3 MÚSICAS + DEMO", 18, PAPER, (630, 119), bold=True)
-        d.text("HEADACHE   /   NERVES   /   RELEASE", 15, MUTED, (630, 153))
-        for i in range(15):
-            height = 20 + int(abs(math.sin(t * 2 + i * 0.9)) * 82)
-            d.panel((641 + i * 37, 370 - height, 22, height), (47, 54, 60), 5)
-        pg.draw.ellipse(self.canvas, (22, 26, 35), (636, 483, 552, 58))
-        d.character("opponent", 770, 514, t * 112 / 60)
-        d.character("player", 1043, 514, t * 112 / 60 + 0.15)
-        d.text("BYTE", 19, CORAL, (770, 550), "center", True)
-        d.text("VS", 24, PAPER, (907, 398), "center", True)
-        d.text("NOVA", 19, LIME, (1043, 550), "center", True)
-        d.text("DOIS LADOS. UM PALCO. O TEU RITMO.", 16, MUTED, (914, 599), "center")
-        self.footer("ENTER escolher   /   SETAS navegar   /   F11 ecrã inteiro   /   M som")
+        d.menu_backdrop()
+        d.lettering("RAP WITH", 54, (255, 255, 255), (230, 85), 6)
+        d.lettering("FRIENDS", 64, (255, 105, 180), (235, 153), 6)
+        beat = t * 120 / 60
+        for i, label in enumerate(("STORY MODE", "FREEPLAY", "OPTIONS")):
+            selected = i == self.selected
+            rect = d.lettering(label, 85 if selected else 73,
+                               (255, 255, 255) if selected else (255, 130, 187),
+                               (630, 286 + i * 132), -3 if selected else 0)
+            self.buttons.append((rect, lambda i=i: self.menu_action(i)))
+        d.character("player", 1100, 603, beat)
+        d.text("ENTER selecionar  /  SETAS navegar  /  ESC sair", 18, INK, (35, 665), bold=True)
+        d.text("F11 tela inteira  /  M som", 16, INK, (35, 696))
 
     def choose_song(self, index):
         self.song_index = index
@@ -353,46 +406,106 @@ class Game:
 
     def songs(self, t):
         d = self.draw
-        d.text("ESCOLHE A TUA FAIXA", 43, PAPER, (56, 47), bold=True)
-        d.text("Garcello / Smoke 'Em Out Struggle", 22, CYAN, (60, 112))
-        d.text("Música: atsuover  ·  Mod: atsuover e Rageminer", 17, MUTED, (60, 151))
-        for i, song in enumerate(self.catalog):
-            y = 219 + i * 86
-            selected = i == self.song_index
-            self.button(f"{i + 1:02d}   {song['title'].upper()}", (60, y, 600, 70), lambda i=i: self.choose_song(i), selected)
-            d.text(f"{song['bpm']} BPM", 16, INK if selected else MUTED, (585, y + 36), "midright")
-        d.panel((733, 214, 485, 351), (31, 39, 50), 22)
-        d.text(self.song["week"], 19, CYAN, (975, 247), "center", True)
-        d.character("opponent", 857, 526, t * self.song["bpm"] / 60)
-        d.character("player", 1088, 526, t * self.song["bpm"] / 60)
-        d.text("VS", 26, PAPER, (975, 386), "center", True)
-        rect = pg.Rect(740, 585, 474, 48)
-        d.text(f"<   {self.mode_name}   >", 24, LIME, rect.center, "center", True)
-        self.buttons.append((rect, lambda: setattr(self, "easy", not self.easy)))
-        d.text(f"RECORDE {self.records.get(self.record_key, 0):06d}", 16, MUTED, (60, 595))
-        self.button("CENÁRIO: " + ("COM PLATEIA" if self.audience == "crowd" else "SEM PLATEIA") + " [C]", (740, 642, 474, 32), self.toggle_audience)
+        d.menu_backdrop(pink=not self.story_mode)
+        mode = self.mode_name
+        reference = "FNF NORMAL" if self.easy else "FNF HARD"
+        d.lettering("STORY MODE" if self.story_mode else "FREEPLAY", 48, PAPER, (260, 55), -2)
+        d.text(f"RECORDE: {self.records.get(self.record_key, 0):06d}", 21, INK, (1230, 36), "topright", True)
+        difficulty = pg.Rect(755, 83, 480, 62)
+        d.lettering(f"<  {mode}  >", 36, (65, 220, 240), difficulty.center)
+        self.buttons.append((difficulty, lambda: setattr(self, "easy", not self.easy)))
+        d.text(reference, 18, INK, (995, 149), "center", True)
+        if self.story_mode:
+            d.lettering("GARCELLO", 70, PAPER, (370, 286), -3)
+            d.text("SMOKE 'EM OUT STRUGGLE", 21, INK, (370, 355), "center", True)
+            for i, title in enumerate(("HEADACHE", "NERVES", "RELEASE")):
+                d.text(title, 26, INK, (370, 414 + i * 45), "center", True)
+            play = d.lettering("PLAY WEEK", 42, PAPER, (370, 593), -2)
+            self.buttons.append((play, lambda: self.choose_song(0)))
+            d.character("opponent", 830, 570, t * 2)
+            d.character("player", 1100, 570, t * 2)
+        else:
+            for i, song in enumerate(self.catalog):
+                selected = i == self.song_index
+                rect = d.lettering(song["title"].upper(), 58 if selected else 45,
+                                   PAPER if selected else (222, 135, 180),
+                                   (420, 240 + i * 98), -3 if selected else 0)
+                self.buttons.append((rect, lambda i=i: self.choose_song(i)))
+            d.character("player", 1000, 565, t * self.song["bpm"] / 60)
+        audience = "COM PLATEIA" if self.audience == "crowd" else "SEM PLATEIA"
+        stage_rect = d.text(f"CENÁRIO: {audience} [C]", 20, INK, (1240, 626), "topright", True)
+        self.buttons.append((stage_rect.inflate(12, 12), self.toggle_audience))
         if self.notice:
-            d.text(self.notice[:100], 16, CORAL, (60, 642))
-        self.footer("CIMA/BAIXO música   /   ESQ./DIR. dificuldade   /   ENTER jogar   /   ESC menu")
+            d.text(self.notice[:90], 17, INK, (40, 630))
+        d.text("CIMA/BAIXO faixa  /  ESQ./DIR. dificuldade  /  ENTER jogar  /  ESC voltar", 18, INK, (35, 691), bold=True)
+
+    def reset_bindings(self):
+        self.bindings = [row[:] for row in DEFAULT_BINDINGS]
+        self.capturing_key = False
+        self.pressed_keys.clear()
+        self.notice = "Controles padrão restaurados."
+        self.save()
+
+    def begin_binding(self, lane, slot):
+        self.binding_row, self.binding_slot = lane, slot
+        self.capturing_key = True
+        self.notice = "Pressiona a nova tecla; ESC cancela."
+
+    def activate_option(self, index):
+        if index == 0:
+            self.state = "controls"
+            self.notice = ""
+        elif index == 1:
+            self.offset = min(250, self.offset + 10)
+            self.save()
+        elif index == 2:
+            self.event(pg.event.Event(pg.KEYDOWN, key=pg.K_F11))
+        elif index == 3:
+            self.event(pg.event.Event(pg.KEYDOWN, key=pg.K_m))
+        elif index == 4:
+            self.toggle_audience()
 
     def help(self):
         d = self.draw
-        d.text("ENTRA NO RITMO.", 55, PAPER, (62, 55), bold=True)
-        d.text("Acerta na direção quando a seta chegar ao contorno no topo.", 23, MUTED, (65, 132))
-        for lane, label in enumerate(("ESQUERDA / A", "BAIXO / S", "CIMA / W", "DIREITA / D")):
-            x = 200 + lane * 290
-            d.panel((x - 118, 199, 238, 168), (34, 38, 50), 18)
-            d.arrow(x, 257, lane, LANES[lane], 1.3)
-            d.text(label, 18, PAPER, (x, 329), "center", True)
-        instructions = ["01   Joga as setas da DIREITA. As da ESQUERDA são automáticas, do adversário.",
-                        "02   Perfeito: até 45 ms. Boa: até 90 ms. Quase: até 150 ms.",
-                        "03   Notas com cauda: mantém a tecla até ao fim. Os erros quebram o combo.",
-                        "04   ESC ou P pausa. C alterna o cenário com/sem plateia."]
-        for i, text in enumerate(instructions):
-            d.text(text, 21, PAPER if i % 2 == 0 else MUTED, (74, 399 + i * 40))
-        d.text(f"AJUSTE DE ÁUDIO   {self.offset:+d} ms    [ - / + ]", 20, CYAN, (74, 585), bold=True)
-        d.text("Aumenta se os teus acertos aparecem como adiantados; diminui se aparecem atrasados.", 16, MUTED, (74, 619))
-        self.footer("ENTER ou ESC voltar   /   Recomenda-se jogar com auscultadores com fio")
+        d.menu_backdrop(pink=True)
+        d.lettering("OPTIONS", 60, PAPER, (640, 75), -3)
+        rows = [("CONTROLS", "ALTERAR TECLAS"),
+                ("NOTE OFFSET", f"< {self.offset:+d} ms >"),
+                ("FULLSCREEN", "ON" if self.fullscreen else "OFF"),
+                ("SOUND", "OFF" if self.muted else "ON"),
+                ("CROWD", "ON" if self.audience == "crowd" else "OFF")]
+        for i, (label, value) in enumerate(rows):
+            y = 220 + i * 83
+            active = self.option_selected == i
+            rect = d.lettering(label, 39 if active else 34, PAPER if active else (205, 125, 167), (400, y), -2 if active else 0)
+            d.text(value, 25, INK, (820, y), "center", True)
+            self.buttons.append((rect.union(pg.Rect(690, y - 26, 400, 52)), lambda i=i: self.activate_option(i)))
+        d.text("SETAS escolher / ajustar   •   ENTER abrir / alternar   •   ESC voltar", 19, INK, (640, 666), "center", True)
+        d.text("Offset: - e + também ajustam o áudio em 10 ms.", 17, INK, (640, 703), "center")
+
+    def controls_screen(self):
+        d = self.draw
+        d.menu_backdrop(pink=True)
+        d.lettering("CONTROLS", 58, PAPER, (640, 70), -3)
+        d.text("Duas teclas por direção. ENTER ou clique para trocar.", 22, INK, (640, 143), "center", True)
+        d.text("PRINCIPAL", 19, INK, (735, 201), "center", True)
+        d.text("ALTERNATIVA", 19, INK, (1030, 201), "center", True)
+        for lane, label in enumerate(("LEFT", "DOWN", "UP", "RIGHT")):
+            y = 268 + lane * 82
+            d.lettering(label, 36, PAPER, (320, y), -2)
+            for slot in range(2):
+                selected = self.binding_row == lane and self.binding_slot == slot
+                rect = pg.Rect(600 + slot * 295, y - 28, 270, 56)
+                d.panel(rect, (255, 255, 255) if selected else (210, 145, 183), 5, INK)
+                value = "PRESSIONE..." if self.capturing_key and selected else pg.key.name(self.bindings[lane][slot]).upper()
+                d.text(value, 22, INK, rect.center, "center", True)
+                if not self.capturing_key:
+                    self.buttons.append((rect, lambda lane=lane, slot=slot: self.begin_binding(lane, slot)))
+        if not self.capturing_key:
+            rect = d.text("RESTAURAR PADRÃO [BACKSPACE]", 20, INK, (640, 601), "center", True)
+            self.buttons.append((rect.inflate(20, 15), self.reset_bindings))
+        d.text(self.notice[:105], 18, INK, (640, 644), "center", True)
+        d.text("SETAS navegar   /   ENTER trocar   /   ESC cancelar ou voltar", 18, INK, (640, 696), "center")
 
     def play(self):
         d, session, t = self.draw, self.session, self.song_time
@@ -428,16 +541,16 @@ class Game:
                 pg.draw.line(self.canvas, color, (x, head_y), (x, tail_y), 10)
                 pg.draw.circle(self.canvas, color, (x, int(tail_y)), 7)
             if not note.resolved:
-                d.arrow(x, y, note.lane, color, 1.15)
+                d.arrow(x, y, note.lane, color, 1.65)
         self.canvas.set_clip(old_clip)
         for side, positions, flashes in (("opponent", OPPONENT_X, self.opponent_flash), ("player", PLAYER_X, self.flash)):
             for lane, x in enumerate(positions):
                 lit = flashes[lane] > t
                 if lit:
-                    pg.draw.circle(self.canvas, LANES[lane], (x, RECEPTOR_Y), 37, 2)
-                d.arrow(x, RECEPTOR_Y, lane, LANES[lane] if lit else (157, 173, 186), 1.35, not lit)
+                    pg.draw.circle(self.canvas, LANES[lane], (x, RECEPTOR_Y), 49, 2)
+                d.arrow(x, RECEPTOR_Y, lane, LANES[lane] if lit else (157, 173, 186), 1.8, not lit)
                 if side == "player":
-                    d.text(("A / ←", "S / ↓", "W / ↑", "D / →")[lane], 15, PAPER, (x, 169), "center", True)
+                    d.text(self.key_label(lane), 13, PAPER, (x, 188), "center", True)
         if t < 0:
             count = max(1, math.ceil(-t / (60 / self.meta["bpm"])))
             d.text(str(count), 105, LIME, (640, 272), "center", True)
@@ -492,9 +605,16 @@ class Game:
         d.character("player", 1080, 526, time.perf_counter() * 112 / 60)
         if self.new_record:
             d.text("NOVO RECORDE!", 22, CORAL, (935, 224), bold=True)
-        self.button("JOGAR OUTRA VEZ", (435, 571, 380, 56), self.start, True)
+        self.button("PRÓXIMA FAIXA" if self.story_mode and self.song_index < 2 else "JOGAR OUTRA VEZ", (435, 571, 380, 56), self.result_action, True)
         self.button("MENU", (840, 571, 320, 56), lambda: setattr(self, "state", "menu"))
-        self.footer(self.notice or "ENTER repetir   /   ESC menu   /   Feito com código, arte e colaboração")
+        self.footer(self.notice or "ENTER continuar   /   R repetir   /   ESC menu")
+
+    def result_action(self):
+        if self.story_mode and self.song_index < 2:
+            self.song_index += 1
+        elif self.story_mode:
+            self.song_index = 0
+        self.start()
 
     def render(self):
         self.buttons = []
@@ -506,6 +626,8 @@ class Game:
             self.songs(t)
         elif self.state == "help":
             self.help()
+        elif self.state == "controls":
+            self.controls_screen()
         elif self.state in ("play", "pause"):
             self.play()
             if self.state == "pause":
@@ -575,7 +697,7 @@ def main():
     parser = argparse.ArgumentParser(description="Rap with Friends")
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--screenshot", type=Path)
-    parser.add_argument("--screen", choices=("menu", "songs", "play", "help", "result"), default="menu")
+    parser.add_argument("--screen", choices=("menu", "songs", "play", "help", "controls", "result"), default="menu")
     parser.add_argument("--song", choices=("headache", "nerves", "release", "demo"), default="headache")
     parser.add_argument("--preview-health", type=float, default=0.6, help="Energia apenas para capturas de desenvolvimento")
     parser.add_argument("--stage", choices=("crowd", "empty"), default="crowd", help="Cenário para capturas de desenvolvimento")

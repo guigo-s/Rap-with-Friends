@@ -36,7 +36,7 @@ def load_chart(path: Path, easy: bool = False):
         if key in seen:
             raise ValueError(f"Nota duplicada: {item}")
         seen.add(key)
-        if not easy or data.get("difficulty") == "easy" or beat == int(beat):
+        if not easy or data.get("preserve_all_notes") or data.get("difficulty") == "easy" or beat == int(beat):
             notes.append(Note(beat * 60 / bpm, lane, side, length=length))
     if not notes or not any(n.side == "player" for n in notes):
         raise ValueError("O mapa precisa de notas para o jogador.")

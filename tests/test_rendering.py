@@ -6,6 +6,49 @@ import tempfile
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
 class ArrowRenderingTests(unittest.TestCase):
+    def test_rebinding_is_saved_reloaded_and_used_for_gameplay(self):
+        import pygame
+        from unittest.mock import patch
+        from main import Game
+        game = Game(testing=True)
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                game.save_path = Path(folder) / "progress.json"
+                game.state = "controls"
+                game.begin_binding(0, 0)
+                game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_z))
+                self.assertFalse(game.capturing_key)
+                self.assertEqual(game.keymap[pygame.K_z], 0)
+                game.start()
+                note = next(n for n in game.session.notes if n.side == "player" and n.lane == 0)
+                game.song_time = note.time
+                game.event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_z))
+                self.assertTrue(note.hit)
+                self.assertIn(0, game.held_lanes)
+                game.event(pygame.event.Event(pygame.KEYUP, key=pygame.K_z))
+                self.assertNotIn(0, game.held_lanes)
+                with patch("main.data_directory", return_value=Path(folder)):
+                    restored = Game(testing=False)
+                self.assertEqual(restored.bindings, game.bindings)
+                restored.stop_music()
+        finally:
+            game.stop_music()
+
+    def test_character_bounces_down_on_beat_with_feet_planted(self):
+        import pygame
+        from rapfriends.visuals import Painter
+        canvas = pygame.Surface((400, 400), pygame.SRCALPHA)
+        painter = Painter(canvas, Path(__file__).resolve().parents[1])
+        for who in ("player", "opponent"):
+            bounds = []
+            for beat in (0, 0.5, 1):
+                canvas.fill((0, 0, 0, 0))
+                painter.character(who, 200, 380, beat)
+                bounds.append(canvas.get_bounding_rect())
+            self.assertGreater(bounds[0].top, bounds[1].top)
+            self.assertEqual(bounds[0].top, bounds[2].top)
+            self.assertEqual({b.bottom for b in bounds}, {380})
+
     def test_artist_stages_and_all_player_poses_are_available(self):
         import pygame
         from rapfriends.visuals import Painter

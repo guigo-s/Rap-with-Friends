@@ -2379,5 +2379,9 @@
       "side": "player",
       "length": 0
     }
-  ]
+  ],
+  "source_difficulty": "normal",
+  "source_file": "charts/source-fnf/headache.json",
+  "source_sha256": "e1cfe2310828cd2f38f320f12292d745f980de2f026d6067b2598a714ff2c8e6",
+  "preserve_all_notes": true
 }

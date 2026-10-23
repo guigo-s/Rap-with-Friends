@@ -808,6 +808,12 @@
       "length": 0
     },
     {
+      "beat": 82.75,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 83.0,
       "lane": 2,
       "side": "opponent",
@@ -888,6 +894,12 @@
     {
       "beat": 90.5,
       "lane": 3,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 90.75,
+      "lane": 1,
       "side": "player",
       "length": 0
     },
@@ -976,6 +988,12 @@
       "length": 0
     },
     {
+      "beat": 98.75,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 99.0,
       "lane": 2,
       "side": "opponent",
@@ -1056,6 +1074,12 @@
     {
       "beat": 106.5,
       "lane": 3,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 106.75,
+      "lane": 1,
       "side": "player",
       "length": 0
     },
@@ -1162,6 +1186,12 @@
       "length": 0
     },
     {
+      "beat": 115.75,
+      "lane": 2,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 116.0,
       "lane": 3,
       "side": "opponent",
@@ -1169,6 +1199,12 @@
     },
     {
       "beat": 116.5,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 116.75,
       "lane": 1,
       "side": "opponent",
       "length": 0
@@ -1194,6 +1230,12 @@
     {
       "beat": 118.5,
       "lane": 2,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 118.75,
+      "lane": 1,
       "side": "opponent",
       "length": 0
     },
@@ -1246,6 +1288,12 @@
       "length": 0
     },
     {
+      "beat": 123.75,
+      "lane": 2,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 124.0,
       "lane": 3,
       "side": "player",
@@ -1253,6 +1301,12 @@
     },
     {
       "beat": 124.5,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 124.75,
       "lane": 1,
       "side": "player",
       "length": 0
@@ -1278,6 +1332,12 @@
     {
       "beat": 126.5,
       "lane": 2,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 126.75,
+      "lane": 1,
       "side": "player",
       "length": 0
     },
@@ -1354,6 +1414,12 @@
       "length": 0
     },
     {
+      "beat": 134.25,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 134.5,
       "lane": 3,
       "side": "opponent",
@@ -1366,8 +1432,20 @@
       "length": 0
     },
     {
+      "beat": 135.25,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 135.5,
       "lane": 0,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 135.75,
+      "lane": 1,
       "side": "opponent",
       "length": 0
     },
@@ -1468,6 +1546,12 @@
       "length": 0
     },
     {
+      "beat": 142.25,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 142.5,
       "lane": 3,
       "side": "player",
@@ -1486,8 +1570,20 @@
       "length": 0
     },
     {
+      "beat": 143.25,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 143.5,
       "lane": 0,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 143.75,
+      "lane": 1,
       "side": "player",
       "length": 0
     },
@@ -1518,6 +1614,12 @@
     {
       "beat": 146.5,
       "lane": 3,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 146.75,
+      "lane": 1,
       "side": "opponent",
       "length": 0
     },
@@ -1612,6 +1714,12 @@
       "length": 0
     },
     {
+      "beat": 154.75,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 155.0,
       "lane": 2,
       "side": "player",
@@ -1696,6 +1804,12 @@
       "length": 0
     },
     {
+      "beat": 162.75,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 163.0,
       "lane": 2,
       "side": "opponent",
@@ -1720,6 +1834,12 @@
       "length": 0
     },
     {
+      "beat": 164.75,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 165.0,
       "lane": 2,
       "side": "opponent",
@@ -1728,6 +1848,12 @@
     {
       "beat": 165.5,
       "lane": 0,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 165.75,
+      "lane": 1,
       "side": "opponent",
       "length": 0
     },
@@ -1786,6 +1912,12 @@
       "length": 0
     },
     {
+      "beat": 170.75,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 171.0,
       "lane": 2,
       "side": "player",
@@ -1828,6 +1960,12 @@
       "length": 0
     },
     {
+      "beat": 172.75,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 173.0,
       "lane": 2,
       "side": "player",
@@ -1836,6 +1974,12 @@
     {
       "beat": 173.5,
       "lane": 0,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 173.75,
+      "lane": 1,
       "side": "player",
       "length": 0
     },
@@ -1924,6 +2068,12 @@
       "length": 0
     },
     {
+      "beat": 179.25,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 179.5,
       "lane": 0,
       "side": "player",
@@ -1984,6 +2134,12 @@
       "length": 0
     },
     {
+      "beat": 183.25,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 183.5,
       "lane": 0,
       "side": "opponent",
@@ -2033,13 +2189,13 @@
     },
     {
       "beat": 186.5,
-      "lane": 3,
+      "lane": 1,
       "side": "player",
       "length": 0
     },
     {
       "beat": 186.75,
-      "lane": 0,
+      "lane": 2,
       "side": "player",
       "length": 0
     },
@@ -2093,13 +2249,13 @@
     },
     {
       "beat": 190.5,
-      "lane": 3,
+      "lane": 1,
       "side": "opponent",
       "length": 0
     },
     {
       "beat": 190.75,
-      "lane": 0,
+      "lane": 2,
       "side": "opponent",
       "length": 0
     },
@@ -2152,13 +2308,25 @@
       "length": 0
     },
     {
+      "beat": 194.5,
+      "lane": 0,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 194.75,
       "lane": 3,
       "side": "player",
       "length": 0
     },
     {
-      "beat": 195.25,
+      "beat": 195.0,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 195.5,
       "lane": 0,
       "side": "player",
       "length": 0
@@ -2200,13 +2368,25 @@
       "length": 0
     },
     {
+      "beat": 198.5,
+      "lane": 0,
+      "side": "opponent",
+      "length": 0
+    },
+    {
       "beat": 198.75,
       "lane": 3,
       "side": "opponent",
       "length": 0
     },
     {
-      "beat": 199.25,
+      "beat": 199.0,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 199.5,
       "lane": 0,
       "side": "opponent",
       "length": 0
@@ -2224,13 +2404,37 @@
       "length": 0
     },
     {
-      "beat": 200.5,
+      "beat": 200.25,
       "lane": 2,
       "side": "opponent",
       "length": 0
     },
     {
+      "beat": 200.25,
+      "lane": 1,
+      "side": "player",
+      "length": 0
+    },
+    {
       "beat": 200.5,
+      "lane": 1,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 200.5,
+      "lane": 2,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 200.75,
+      "lane": 2,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 200.75,
       "lane": 1,
       "side": "player",
       "length": 0
@@ -2279,6 +2483,18 @@
     },
     {
       "beat": 202.5,
+      "lane": 3,
+      "side": "player",
+      "length": 0
+    },
+    {
+      "beat": 202.75,
+      "lane": 0,
+      "side": "opponent",
+      "length": 0
+    },
+    {
+      "beat": 202.75,
       "lane": 3,
       "side": "player",
       "length": 0
@@ -2379,5 +2595,9 @@
       "side": "player",
       "length": 0
     }
-  ]
+  ],
+  "source_difficulty": "hard",
+  "source_file": "charts/source-fnf/headache-hard.json",
+  "source_sha256": "478d2a65af4ef4d8dd8f467029da7468c9e44c5d2694d66db42bdc777bae659f",
+  "preserve_all_notes": true
 }
