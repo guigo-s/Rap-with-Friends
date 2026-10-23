@@ -2,6 +2,10 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Correção da pose direita — 23/10/2026
+
+O segundo frame de direita foi refeito usando somente o primeiro frame aprovado como referência. A exportação usa escala uniforme, preservando a proporção do desenho, em vez de ajustar largura e altura independentemente. O primeiro PNG permanece byte a byte igual ao original. Ambos os frames continuam em canvas RGBA 512 × 512, com topo y=55 e apoio y=486; a nova largura visível é 396 px, contra 397 px do primeiro. As outras poses e o código do jogo não foram alterados. A prévia geral foi atualizada e `docs/previews/right-animation-fixed.gif` mostra a correção isolada. Esta correção de arte foi verificada nos PNGs e GIFs; a validação Windows abaixo refere-se ao código inalterado.
+
 ## Dois frames nas poses normais — 23/10/2026
 
 Código: `086b7602bf213633044505aef629e551688eea3a`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40033439269): **33 testes e 16 batalhas automáticas aprovados**, incluindo instalação independente e exportação de capturas.
