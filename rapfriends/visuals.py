@@ -79,6 +79,8 @@ class Painter:
                 frames = sorted((folder / state).glob("*.png"))
                 if not frames and (folder / f"{state}.png").exists():
                     frames = [folder / f"{state}.png"]
+                if who == "player" and state == "idle":
+                    frames = frames[:1]
                 loaded = []
                 for path in frames:
                     sprite = pg.image.load(str(path))

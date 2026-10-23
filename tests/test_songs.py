@@ -38,6 +38,7 @@ class SongTests(unittest.TestCase):
     def test_catalog_audio_and_charts_are_complete(self):
         catalog = json.loads((ROOT / "charts/catalog.json").read_text())
         self.assertEqual([s["id"] for s in catalog[:3]], ["headache", "nerves", "release"])
+        catalog += json.loads((ROOT / "charts/bonus-catalog.json").read_text())
         for song in catalog:
             for difficulty in ("easy", "normal"):
                 with self.subTest(song=song["id"], difficulty=difficulty):

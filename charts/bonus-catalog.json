@@ -1,0 +1,55 @@
+[
+  {
+    "id": "madness",
+    "title": "Madness",
+    "artist": "Rozebud / Tricky",
+    "group": "TRICKY",
+    "variants": {
+      "easy": "FNF NORMAL",
+      "normal": "FNF HARD"
+    },
+    "easy": "bonus/madness-easy.json",
+    "bpm": 212.0,
+    "normal": "bonus/madness.json"
+  },
+  {
+    "id": "expurgation",
+    "title": "Expurgation",
+    "artist": "JADS / Tricky",
+    "group": "TRICKY",
+    "label": "FNF HARD",
+    "normal": "bonus/expurgation.json",
+    "bpm": 230.0,
+    "easy": "bonus/expurgation.json"
+  },
+  {
+    "id": "foolhardy",
+    "title": "Foolhardy",
+    "artist": "Rozebud / Vs. Zardy",
+    "group": "ZARDY",
+    "label": "ORIGINAL",
+    "normal": "bonus/foolhardy.json",
+    "bpm": 200.0,
+    "easy": "bonus/foolhardy.json"
+  },
+  {
+    "id": "powerdown",
+    "title": "Powerdown",
+    "artist": "Mario's Madness V2 team",
+    "group": "MARIO'S MADNESS V2",
+    "label": "ORIGINAL",
+    "normal": "bonus/powerdown.json",
+    "bpm": 174.0,
+    "easy": "bonus/powerdown.json"
+  },
+  {
+    "id": "its-a-me",
+    "title": "It's-a-Me",
+    "artist": "Mario's Madness V2 team",
+    "group": "MARIO'S MADNESS V2",
+    "label": "FNF HARD",
+    "normal": "bonus/its-a-me.json",
+    "bpm": 160.0,
+    "easy": "bonus/its-a-me.json"
+  }
+]

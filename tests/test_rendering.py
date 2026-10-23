@@ -162,7 +162,9 @@ class ArrowRenderingTests(unittest.TestCase):
         for state in ("idle", "left", "down", "up", "right"):
             self.assertIn(("player", state), painter.sprites)
             frames = painter.sprites["player", state]
-            self.assertEqual(len(frames), 2)
+            self.assertEqual(len(frames), 1 if state == "idle" else 2)
+            if state == "idle":
+                continue
             self.assertNotEqual(pygame.image.tobytes(frames[0], "RGBA"),
                                 pygame.image.tobytes(frames[1], "RGBA"))
             self.assertEqual(frames[0].get_bounding_rect().bottom,
@@ -257,7 +259,7 @@ class ArrowRenderingTests(unittest.TestCase):
         from rapfriends.visuals import Painter
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            idle = root / "assets/characters/player/idle"
+            idle = root / "assets/characters/opponent/idle"
             idle.mkdir(parents=True)
             for number, color in ((1, (255, 0, 0, 255)), (2, (0, 255, 0, 255))):
                 frame = pygame.Surface((64, 64), pygame.SRCALPHA)
@@ -265,13 +267,13 @@ class ArrowRenderingTests(unittest.TestCase):
                 pygame.image.save(frame, str(idle / f"{number:02d}.png"))
             canvas = pygame.Surface((320, 320))
             painter = Painter(canvas, root)
-            painter.character("player", 160, 299, 0)
+            painter.character("opponent", 160, 299, 0)
             red = canvas.get_at((160, 200))
             self.assertGreater(red.r, 240)
             self.assertLess(max(red.g, red.b), 5)
-            painter.character("player", 160, 299, 0.3)
+            painter.character("opponent", 160, 299, 0.3)
             green = canvas.get_at((160, 200))
             self.assertGreater(green.g, 240)
             self.assertLess(max(green.r, green.b), 5)
-            painter.character("player", 160, 299, 0.4, lane=0)
-            self.assertEqual(len(painter.sprites["player", "idle"]), 2)
+            painter.character("opponent", 160, 299, 0.4, lane=0)
+            self.assertEqual(len(painter.sprites["opponent", "idle"]), 2)

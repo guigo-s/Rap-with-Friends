@@ -26,3 +26,16 @@ Setas amarelo/roxo/azul/vermelho e rosto do jogador com olhos em espiral: arte f
 Código Python, cenário desenhado pelo programa, personagens provisórios Byte/Nova e instrumental de demonstração “Primeiro encontro”: conteúdo original deste projeto, sob a licença MIT em `LICENSE`.
 
 Os desenhos provisórios não são os sprites do Garcello ou do Boyfriend. As pastas `assets/characters/opponent` e `assets/characters/player` continuam disponíveis para integrar a arte da equipa da escola.
+
+## Faixas adicionais
+
+Madness (Rozebud), Expurgation (JADS), Foolhardy (Rozebud) e as faixas It's-a-Me e Powerdown da equipa de Mario's Madness V2 pertencem aos respetivos autores e não integram a licença MIT do código. Instrumental e vozes foram misturados, convertidos para Vorbis mono e incluídos no pacote; não são necessárias ferramentas extras para jogar.
+
+Fontes dos arquivos e mapas, fixadas por revisão no gerador `tools/prepare_bonus.py`:
+
+- Tricky: [FirePlayz132/FnfVsTricky](https://github.com/FirePlayz132/FnfVsTricky/tree/249debe8d0beedde235e64d434b76a4407f12991), port do mod da equipa Banbuds, Rozebud, Kade e JADS.
+- Vs. Zardy / Foolhardy: [0AceSpades0/FnfZardyEngine](https://github.com/0AceSpades0/FnfZardyEngine/tree/2daff64fae4d0a40a93940ed31c0e6581d9fb020).
+- Powerdown: [Meloomazy/Marios-Madness-Psych-Folder-Port](https://github.com/Meloomazy/Marios-Madness-Psych-Folder-Port/tree/43991b4dffbaa413a2b35e3d7a95d05cecc0e95f).
+- It's-a-Me: [Tsaku53/Mario-Madness-V2-Codename-port](https://github.com/Tsaku53/Mario-Madness-V2-Codename-port/tree/1d0b7703dfa39c78e1da05a547808c2b17956dd1).
+
+As notas de canto, lados e sustains mantêm os tempos absolutos das fontes. Notas especiais de dano/veneno foram removidas; scripts, cinematics e mecânicas próprias dos mods não são reproduzidos. Madness inclui Normal e Hard; as restantes faixas usam o único mapa selecionado, sem redução automática das notas no modo Fácil. Os JSON originais estão em `charts/source-bonus`.
