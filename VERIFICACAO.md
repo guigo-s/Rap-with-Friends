@@ -2,6 +2,10 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Movimento das bocas nas quatro direções — 23/10/2026
+
+Os segundos frames de esquerda, baixo e cima receberam bocas de canto mais abertas, complementando a alteração de direita. As novas imagens foram geradas usando cada segundo frame como referência individual e exportadas com escala uniforme. A linha de apoio permanece em y=486. Os dois frames de idle, os primeiros frames de todas as direções e os arquivos de direita foram preservados byte a byte nesta alteração. A prévia geral foi atualizada. Mudança apenas de arte, sem alteração do código do jogo.
+
 ## Correção da pose direita — 23/10/2026
 
 O segundo frame de direita foi refeito usando somente o primeiro frame aprovado como referência. A exportação usa escala uniforme, preservando a proporção do desenho, em vez de ajustar largura e altura independentemente. O primeiro PNG permanece byte a byte igual ao original. Ambos os frames continuam em canvas RGBA 512 × 512, com topo y=55 e apoio y=486; a nova largura visível é 396 px, contra 397 px do primeiro. As outras poses e o código do jogo não foram alterados. A prévia geral foi atualizada e `docs/previews/right-animation-fixed.gif` mostra a correção isolada. Esta correção de arte foi verificada nos PNGs e GIFs; a validação Windows abaixo refere-se ao código inalterado.
