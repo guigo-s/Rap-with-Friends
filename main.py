@@ -523,7 +523,7 @@ class Game:
         d.text("TU / NOVA", 15, LIME, (955, 83), "center", True)
         speed = 250 if self.easy else 340
         old_clip = self.canvas.get_clip()
-        self.canvas.set_clip(pg.Rect(100, 96, 1080, 526))
+        self.canvas.set_clip(pg.Rect(100, 70, 1080, 552))
         for note in session.notes:
             end = note.time + note.length
             sustaining = note.resolved and note.length and not note.hold_broken and end >= t and (note.side == "opponent" or note.hit)

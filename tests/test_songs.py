@@ -17,7 +17,9 @@ class SongTests(unittest.TestCase):
                 meta, notes, duration = load_chart(ROOT / "charts" / filename, rwf == "easy")
                 source = ROOT / meta["source_file"]
                 self.assertEqual(meta["source_difficulty"], fnf)
-                self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(), meta["source_sha256"])
+                # Git for Windows may check out LF as CRLF; JSON content is unchanged.
+                normalized = source.read_text(encoding="utf-8").encode("utf-8")
+                self.assertEqual(hashlib.sha256(normalized).hexdigest(), meta["source_sha256"])
                 converted = convert(json.loads(source.read_text()), song, duration, rwf)
                 self.assertEqual(meta["notes"], converted["notes"])
                 self.assertEqual(len(notes), len(converted["notes"]))
