@@ -161,6 +161,12 @@ class ArrowRenderingTests(unittest.TestCase):
         self.assertEqual(set(painter.park_stages), {"crowd", "empty"})
         for state in ("idle", "left", "down", "up", "right"):
             self.assertIn(("player", state), painter.sprites)
+            frames = painter.sprites["player", state]
+            self.assertEqual(len(frames), 2)
+            self.assertNotEqual(pygame.image.tobytes(frames[0], "RGBA"),
+                                pygame.image.tobytes(frames[1], "RGBA"))
+            self.assertEqual(frames[0].get_bounding_rect().bottom,
+                             frames[1].get_bounding_rect().bottom)
         images = []
         for audience in ("crowd", "empty"):
             painter.stage(0, audience=audience)

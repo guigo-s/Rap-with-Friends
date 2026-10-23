@@ -383,7 +383,8 @@ class Painter:
                 start = beat
             self.animation_state[who] = (actual, start)
             elapsed = max(0, beat - start)
-            index = min(len(frames) - 1, int(elapsed * 4)) if miss else int(elapsed * (4 if actual == "idle" else 6)) % len(frames)
+            # Both normal and miss poses use the same short two-frame cadence.
+            index = min(len(frames) - 1, int(elapsed * 4)) if miss else int(elapsed * 4) % len(frames)
             sprite = frames[index]
             # Transparent padding must not lift the feet off the ground.
             padding = sprite.get_height() - sprite.get_bounding_rect().bottom

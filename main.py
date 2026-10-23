@@ -446,6 +446,7 @@ class Game:
                     self.player_miss = (None, -100)
                     self.splash("player", lane)
                     self.poses["player"] = (lane, self.song_time + 0.22)
+                    self.draw.animation_state.pop("player", None)
                 elif not any(n.side == "player" and n.lane == lane and n.hit and n.length and not n.hold_broken and not n.hold_done and self.song_time <= n.time + n.length for n in self.session.notes):
                     self.session.wrong_press(self.song_time)
                     self.trigger_miss_pose(lane)

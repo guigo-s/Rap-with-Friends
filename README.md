@@ -2,6 +2,8 @@
 
 HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e score com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. Plateia e idle seguem um mesmo metrônomo com inclinação alternada. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Apertar fora de uma nota quebra o combo e conta um erro, como no FNF. O alvo continua acompanhando a tecla pressionada.
 
+![Poses normais com dois frames](docs/previews/normal-animations.gif)
+
 ![Splashes, plateia e julgamentos animados](docs/previews/hit-effects.gif)
 
 **Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental boom-bap original em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos acompanham as teclas até serem soltas, inclusive antes da contagem terminar; o canto exige uma nota válida; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
@@ -12,7 +14,7 @@ HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e scor
 
 Em **Options → Controls**, há duas teclas por direção. Usa as setas para selecionar uma célula e Enter para capturar a nova tecla, ou clica nela. Esc cancela; Backspace restaura WASD e setas. Conflitos trocam as duas teclas. Atalhos do sistema/menu são reservados. As escolhas são guardadas, utilizadas nos acertos e sustains e mostradas durante o jogo. Options também permite ajustar o offset de áudio, tela inteira, som e plateia.
 
-Interface inspirada no FNF: menu principal com Story Mode, Freeplay e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. Os personagens comprimem na batida e recuperam a altura com os pés apoiados; os PNG continuam a ser poses estáticas, sem animação separada da cabeça. Os recordes dos mapas novos são separados dos antigos.
+Interface inspirada no FNF: menu principal com Story Mode, Freeplay e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. Os personagens comprimem na batida e recuperam a altura com os pés apoiados. A jogadora tem dois frames em cada pose normal (idle, esquerda, baixo, cima e direita), no mesmo ritmo curto dos frames de erro. O primeiro frame preserva o desenho aprovado; o segundo acrescenta um pequeno movimento. Cada acerto reinicia a pose, incluindo notas repetidas. Os recordes dos mapas novos são separados dos antigos.
 
 O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia. Pressiona **C** para alternar, inclusive durante a música, ou usa o botão **CENÁRIO** na seleção de faixas. A preferência é guardada. A jogadora já usa as cinco poses PNG criadas com base nas referências da equipa (idle, esquerda, baixo, cima e direita); são poses estáticas, com movimento no ritmo do jogo.
 
