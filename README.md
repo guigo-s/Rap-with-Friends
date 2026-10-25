@@ -1,6 +1,8 @@
 # Rap with Friends
 
-HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e score com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. Plateia e idle seguem um mesmo metrônomo com inclinação alternada. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Apertar fora de uma nota quebra o combo e conta um erro, como no FNF. O alvo continua acompanhando a tecla pressionada.
+Visual com sombras suaves no chão, contraste discreto nas bordas do cenário, brilho nos receptores ativos, sustains com reflexo e partículas de acerto em estrela. As artes da artista são preservadas.
+
+HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e score com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. Plateia e idle seguem um mesmo metrônomo com inclinação alternada. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Com Ghost Tapping desligado, apertar fora de uma nota quebra o combo e conta um erro. Ligado em Options, teclas vazias não penalizam; notas perdidas e sustains interrompidos continuam contando. A escolha é salva; o padrão é desligado. O alvo continua acompanhando a tecla pressionada.
 
 ![Poses normais com dois frames](docs/previews/normal-animations.gif)
 
@@ -54,7 +56,7 @@ Capturas automáticas da versão com as artes da equipa:
 
 [Print de Nerves](docs/previews/gameplay-nerves.png) · [Print de Release](docs/previews/gameplay-release.png)
 
-Na gameplay, o adversário aparece 25% maior que a jogadora, com escala proporcional e pés alinhados no chão. O adversário usa as cinco poses do primeiro design aprovado, com jaqueta vermelha, óculos com raios e tênis verdes. Os dois personagens têm três ícones conforme sua própria vida: confiante a partir de 50%, quase perdendo entre 25% e 50%, e desesperado até 25%. A jogadora mantém o cabelo castanho com azul e ganha suor, três linhas azuis e olhos em espiral nos estados de nervosismo.
+Na gameplay, o adversário aparece 25% maior que a jogadora, com escala proporcional e pés alinhados no chão. O adversário tem balanço contínuo, compressão leve durante o canto e suavização da inclinação ao trocar de direção e voltar ao idle. O movimento usa o relógio da música e congela na pausa. O adversário usa as cinco poses do primeiro design aprovado, com jaqueta vermelha, óculos com raios e tênis verdes. Os dois personagens têm três ícones conforme sua própria vida: confiante a partir de 50%, quase perdendo entre 25% e 50%, e desesperado até 25%. A jogadora mantém o cabelo castanho com azul e ganha suor, três linhas azuis e olhos em espiral nos estados de nervosismo.
 
 Os dois ícones da barra de vida têm a mesma altura visual de 92 px e aumentam 20% na batida, preservando a proporção de cada rosto, regressando suavemente ao tamanho normal. A barra usa contorno preto com cantos retos, vermelho `#ff0000` para o adversário e verde `#66ff33` para o jogador, conforme a referência visual. Os ícones acompanham a divisão das cores. O efeito usa o tempo da música e o BPM, acompanha a pausa e funciona tanto com a arte da equipa como com os ícones provisórios.
 

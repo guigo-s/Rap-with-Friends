@@ -3,6 +3,7 @@ import math
 import json
 import pygame as pg
 from rapfriends.beat import metronome_motion
+from rapfriends.motion import OpponentMotion
 
 INK = (20, 23, 34)
 PAPER = (245, 241, 224)
@@ -61,8 +62,10 @@ class Painter:
                 self.crowd_layer = (layer.subsurface(bounds).copy(), bounds)
         self.arrow_images = {}
         self.arrow_cache = {}
+        self.fx_cache = {}
         self.icons = {}
         self.animation_state = {}
+        self.opponent_motion = OpponentMotion()
         skin_path = root / "assets" / "ui" / "skin.json"
         if skin_path.exists():
             skin = json.loads(skin_path.read_text(encoding="utf-8"))
@@ -147,6 +150,10 @@ class Painter:
                 back.blit(veil, (0, 0))
             else:
                 back.fill((225, 111, 170) if pink else (245, 199, 48))
+            accents = pg.Surface((1280, 720), pg.SRCALPHA)
+            for x in range(-720, 1500, 240):
+                pg.draw.polygon(accents, (255, 255, 255, 16), [(x, 0), (x + 70, 0), (x + 790, 720), (x + 720, 720)])
+            back.blit(accents, (0, 0))
             self.stages[key] = back
         self.s.blit(self.stages[key], (0, 0))
 
@@ -157,6 +164,7 @@ class Painter:
             face = font.render(value, True, color)
             edge = font.render(value, True, (12, 10, 17))
             tile = pg.Surface((face.get_width() + 20, face.get_height() + 20), pg.SRCALPHA)
+            tile.blit(edge, (14, 16))
             for dx, dy in ((-3, 0), (3, 0), (0, -3), (0, 3), (-2, -2), (2, -2), (-2, 2), (2, 2)):
                 tile.blit(edge, (10 + dx, 10 + dy))
             tile.blit(face, (10, 10))
@@ -200,6 +208,54 @@ class Painter:
         pg.draw.polygon(self.s, color, vertices, 3 if outline else 0)
         pg.draw.polygon(self.s, (12, 10, 20), vertices, 3)
 
+    def stage_finish(self):
+        if "vignette" not in self.fx_cache:
+            small = pg.Surface((80, 45), pg.SRCALPHA)
+            for y in range(45):
+                for x in range(80):
+                    edge = max(abs((x - 39.5) / 39.5), abs((y - 22) / 22))
+                    small.set_at((x, y), (12, 11, 24, round(42 * edge ** 4)))
+            self.fx_cache["vignette"] = pg.transform.smoothscale(small, (1280, 720))
+        self.s.blit(self.fx_cache["vignette"], (0, 0))
+
+    def ground_shadow(self, who, x, y):
+        key = ("shadow", who)
+        if key not in self.fx_cache:
+            width = 254 if who == "opponent" else 206
+            small = pg.Surface((width // 3, 16), pg.SRCALPHA)
+            for inset in range(6):
+                rect = small.get_rect().inflate(-inset * 5, -inset * 2)
+                pg.draw.ellipse(small, (12, 13, 24, 8 + inset * 6), rect)
+            self.fx_cache[key] = pg.transform.smoothscale(small, (width, 48))
+        art = self.fx_cache[key]
+        self.s.blit(art, art.get_rect(center=(x, y - 2)))
+
+    def receptor_glow(self, x, y, lane):
+        if lane not in self.arrow_images:
+            return
+        key = ("receptor-glow", lane)
+        if key not in self.fx_cache:
+            source = self.arrow_images[lane]
+            factor = 100 / max(source.get_size())
+            shape = pg.transform.smoothscale(source, (max(1, round(source.get_width() * factor)), max(1, round(source.get_height() * factor))))
+            color = (*LANES[lane], 70)
+            silhouette = pg.mask.from_surface(shape).to_surface(setcolor=color, unsetcolor=(0, 0, 0, 0))
+            tile = pg.Surface((140, 140), pg.SRCALPHA)
+            tile.blit(silhouette, silhouette.get_rect(center=(70, 70)))
+            self.fx_cache[key] = pg.transform.smoothscale(pg.transform.smoothscale(tile, (20, 20)), (140, 140))
+        art = self.fx_cache[key]
+        self.s.blit(art, art.get_rect(center=(round(x), round(y))))
+
+    def selection(self, rect):
+        rect = pg.Rect(rect)
+        key = ("selection", rect.size)
+        if key not in self.fx_cache:
+            tile = pg.Surface(rect.size, pg.SRCALPHA)
+            pg.draw.rect(tile, (255, 255, 255, 48), tile.get_rect(), border_radius=12)
+            pg.draw.rect(tile, (255, 255, 255, 110), tile.get_rect(), 2, border_radius=12)
+            self.fx_cache[key] = tile
+        self.s.blit(self.fx_cache[key], rect)
+
     def health_icon(self, who, x, y, health, beat):
         # A sharp pop on the downbeat, then a smooth return during that beat.
         pulse = math.exp(-10 * (beat - math.floor(beat)))
@@ -241,6 +297,12 @@ class Painter:
             points = [(cx + dx * length, cy + dy * length), (cx - dy * width, cy + dx * width),
                       (cx - dx * length * 0.3, cy - dy * length * 0.3), (cx + dy * width, cy - dx * width)]
             pg.draw.polygon(tile, color, points)
+            if i % 3 == 0:
+                radius = 7 * (1 - phase)
+                star = [(cx, cy - radius), (cx + 2, cy - 2), (cx + radius, cy),
+                        (cx + 2, cy + 2), (cx, cy + radius), (cx - 2, cy + 2),
+                        (cx - radius, cy), (cx - 2, cy - 2)]
+                pg.draw.polygon(tile, (255, 255, 255, color[3]), star)
             if i % 2 == 0:
                 pg.draw.line(tile, (255, 255, 255, color[3]), (cx, cy), (cx + dx * length * 0.5, cy + dy * length * 0.5), 2)
         self.s.blit(tile, (round(x - 110), round(y - 110)))
@@ -366,11 +428,17 @@ class Painter:
         finally:
             self.s = target
         idle = lane is None and not miss
-        height = round(320 * self.bounce_scale(beat)) if idle else 320
+        moving_opponent = who == "opponent" and not miss and (who, "idle") in self.sprites
+        if moving_opponent:
+            stretch, tilt = self.opponent_motion.sample(beat, lane)
+            height = round(320 * stretch)
+        else:
+            height = round(320 * self.bounce_scale(beat)) if idle else 320
         bounced = pg.transform.smoothscale(frame, (320, height))
-        if idle:
+        if idle or moving_opponent:
             # Lean only the upper strips; the shoe/ground anchor stays fixed.
-            _, tilt = metronome_motion(beat)
+            if not moving_opponent:
+                _, tilt = metronome_motion(beat)
             leaned = pg.Surface(bounced.get_size(), pg.SRCALPHA)
             shear = math.tan(math.radians(tilt))
             for row in range(0, height, 4):

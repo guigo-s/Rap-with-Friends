@@ -6,6 +6,42 @@ import tempfile
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
 class ArrowRenderingTests(unittest.TestCase):
+    def test_ghost_tapping_option_persists_and_only_ignores_empty_presses(self):
+        import pygame as pg
+        import json
+        from unittest.mock import patch
+        from main import Game
+        from rapfriends.model import Session, Note
+        game = Game(testing=True)
+        try:
+            self.assertFalse(game.ghost_tapping)
+            with tempfile.TemporaryDirectory() as folder:
+                game.save_path = Path(folder) / "progress.json"
+                game.state, game.option_selected = "help", 6
+                game.event(pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN))
+                self.assertTrue(game.ghost_tapping)
+                self.assertTrue(json.loads(game.save_path.read_text())["ghost_tapping"])
+                with patch("main.data_directory", return_value=Path(folder)):
+                    restored = Game()
+                self.assertTrue(restored.ghost_tapping)
+                restored.stop_music()
+                game.state, game.song_time = "play", 1.0
+                game.session = Session([Note(1, 0, "player"), Note(2, 1, "player")])
+                game.event(pg.event.Event(pg.KEYDOWN, key=pg.K_d))
+                self.assertEqual((game.session.misses, game.session.score), (0, 0))
+                self.assertIsNone(game.poses["player"][0])
+                self.assertFalse(game.splashes)
+                game.event(pg.event.Event(pg.KEYDOWN, key=pg.K_a))
+                self.assertEqual(game.session.hits, 1)
+                game.session.advance(2.2)
+                self.assertEqual(game.session.misses, 1)
+                game.ghost_tapping = False
+                game.event(pg.event.Event(pg.KEYDOWN, key=pg.K_d))
+                self.assertEqual(game.session.misses, 2)
+                self.assertEqual(game.player_miss[0], 3)
+        finally:
+            game.stop_music()
+
     def test_opponent_poses_and_three_health_states_use_the_new_art(self):
         import pygame
         from unittest.mock import patch

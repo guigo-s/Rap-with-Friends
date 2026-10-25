@@ -78,6 +78,7 @@ class Game:
         self.muted = False
         self.offset = 0
         self.scroll_speed = 1.8
+        self.ghost_tapping = False
         self.splashes = []
         self.last_held_lane = 0
         self.player_miss = (None, -100.0)
@@ -98,6 +99,7 @@ class Game:
                 if isinstance(saved, dict):
                     self.bindings = validate_bindings(saved.get("bindings"), DEFAULT_BINDINGS, RESERVED_KEYS)
                     self.muted = saved.get("muted") is True
+                    self.ghost_tapping = saved.get("ghost_tapping") is True
                     if saved.get("fullscreen") is True and not testing:
                         self.fullscreen = True
                         self.window = pg.display.set_mode((0, 0), pg.FULLSCREEN)
@@ -214,7 +216,7 @@ class Game:
         if self.save_path:
             try:
                 temp = self.save_path.with_suffix(".tmp")
-                temp.write_text(json.dumps({"offset": self.offset, "records": self.records, "audience": self.audience, "bindings": self.bindings, "muted": self.muted, "fullscreen": self.fullscreen, "scroll_speed": self.scroll_speed}), encoding="utf-8")
+                temp.write_text(json.dumps({"offset": self.offset, "records": self.records, "audience": self.audience, "bindings": self.bindings, "muted": self.muted, "fullscreen": self.fullscreen, "scroll_speed": self.scroll_speed, "ghost_tapping": self.ghost_tapping}), encoding="utf-8")
                 temp.replace(self.save_path)
             except OSError:
                 self.notice = "Não foi possível guardar o recorde."
@@ -465,7 +467,7 @@ class Game:
             if key == pg.K_ESCAPE:
                 self.enter_menu()
             elif key in (pg.K_UP, pg.K_DOWN):
-                self.option_selected = (self.option_selected + (1 if key == pg.K_DOWN else -1)) % 6
+                self.option_selected = (self.option_selected + (1 if key == pg.K_DOWN else -1)) % 7
             elif key == pg.K_RETURN:
                 self.activate_option(self.option_selected)
             elif key in (pg.K_LEFT, pg.K_RIGHT):
@@ -497,7 +499,7 @@ class Game:
                     self.splash("player", lane)
                     self.poses["player"] = (lane, self.song_time + 0.22)
                     self.draw.animation_state.pop("player", None)
-                elif not any(n.side == "player" and n.lane == lane and n.hit and n.length and not n.hold_broken and not n.hold_done and self.song_time <= n.time + n.length for n in self.session.notes):
+                elif not self.ghost_tapping and not any(n.side == "player" and n.lane == lane and n.hit and n.length and not n.hold_broken and not n.hold_done and self.song_time <= n.time + n.length for n in self.session.notes):
                     self.session.wrong_press(self.song_time)
                     self.trigger_miss_pose(lane)
         elif self.state == "pause":
@@ -638,6 +640,9 @@ class Game:
             self.event(pg.event.Event(pg.KEYDOWN, key=pg.K_m))
         elif index == 5:
             self.toggle_audience()
+        elif index == 6:
+            self.ghost_tapping = not self.ghost_tapping
+            self.save()
 
     def help(self):
         d = self.draw
@@ -648,15 +653,19 @@ class Game:
                 ("NOTE OFFSET", f"< {self.offset:+d} ms >"),
                 ("FULLSCREEN", "ON" if self.fullscreen else "OFF"),
                 ("SOUND", "OFF" if self.muted else "ON"),
-                ("CROWD", "ON" if self.audience == "crowd" else "OFF")]
+                ("CROWD", "ON" if self.audience == "crowd" else "OFF"),
+                ("GHOST TAPPING", "ON" if self.ghost_tapping else "OFF")]
         for i, (label, value) in enumerate(rows):
-            y = 190 + i * 72
+            y = 178 + i * 67
             active = self.option_selected == i
+            if active:
+                d.selection((180, y - 30, 920, 60))
             rect = d.lettering(label, 39 if active else 34, PAPER if active else (205, 125, 167), (400, y), -2 if active else 0)
             d.text(value, 25, INK, (820, y), "center", True)
             self.buttons.append((rect.union(pg.Rect(690, y - 26, 400, 52)), lambda i=i: self.activate_option(i)))
         d.text("SETAS escolher / ajustar   •   ENTER abrir / alternar   •   ESC voltar", 19, INK, (640, 666), "center", True)
-        d.text("Scroll Speed: espaçamento das notas. Offset: ajuste de áudio em ms.", 17, INK, (640, 703), "center")
+        hint = "Ghost Tapping: teclas vazias não penalizam. Notas perdidas continuam contando." if self.option_selected == 6 else "Scroll Speed: espaçamento das notas. Offset: ajuste de áudio em ms."
+        d.text(hint, 17, INK, (640, 703), "center")
 
     def controls_screen(self):
         d = self.draw
@@ -686,7 +695,9 @@ class Game:
         d, session, t = self.draw, self.session, self.song_time
         beat = max(0, t) * self.meta["bpm"] / 60
         d.stage(beat, self.song["id"], self.audience)
+        d.stage_finish()
         for who, x in (("opponent", 296), ("player", 980)):
+            d.ground_shadow(who, x, 624)
             lane, until = self.poses[who]
             miss_lane, miss_until = self.player_miss
             if who == "player" and t < miss_until:
@@ -711,6 +722,8 @@ class Game:
             if note.length and tail_y > head_y:
                 pg.draw.line(self.canvas, INK, (x, head_y), (x, tail_y), 18)
                 pg.draw.line(self.canvas, color, (x, head_y), (x, tail_y), 10)
+                highlight = tuple(min(255, c + 55) for c in color)
+                pg.draw.line(self.canvas, highlight, (x - 2, head_y), (x - 2, tail_y), 3)
                 pg.draw.circle(self.canvas, color, (x, int(tail_y)), 7)
             if not note.resolved:
                 d.arrow(x, y, note.lane, color, 1.65)
@@ -719,6 +732,8 @@ class Game:
             for lane, x in enumerate(positions):
                 held = side == "player" and lane in self.held_lanes
                 lit = held or flashes[lane] > t
+                if lit:
+                    d.receptor_glow(x, RECEPTOR_Y, lane)
                 d.arrow(x, RECEPTOR_Y, lane, LANES[lane] if lit else (157, 173, 186), 1.85 if held else 1.8, not lit)
                 if side == "player":
                     d.text(self.key_label(lane), 13, PAPER, (x, 188), "center", True)

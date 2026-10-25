@@ -111,11 +111,34 @@ def main():
             path = args.output / "hit-effects.gif"
             effect_frames[0].save(path, save_all=True, append_images=effect_frames[1:], duration=[30,30,40]*5, loop=0, disposal=2)
             exported.append(path)
+            motion_frames = []
+            origin = prepare(game, "headache", 44.2, 0.65)
+            previous = 44.2
+            keys = (pg.K_LEFT, pg.K_DOWN, pg.K_UP, pg.K_RIGHT)
+            for index in range(48):
+                timestamp = 44.2 + index * 0.05
+                for note in game.session.notes:
+                    if note.side == "player" and not note.resolved and previous < note.time <= timestamp:
+                        game.update(origin + note.time)
+                        game.event(pg.event.Event(pg.KEYDOWN, key=keys[note.lane]))
+                game.update(origin + timestamp)
+                game.render()
+                crop = game.canvas.subsurface(pg.Rect(90, 175, 450, 480))
+                motion_frames.append(Image.frombytes("RGB", crop.get_size(), pg.image.tobytes(crop, "RGB")).resize((300, 320)))
+                previous = timestamp
+            contact = Image.new("RGB", (300 * 12, 320 * 4))
+            for index, frame in enumerate(motion_frames):
+                contact.paste(frame, ((index % 12) * 300, (index // 12) * 320))
+            palette = contact.quantize(colors=128)
+            motion_frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in motion_frames]
+            path = args.output / "opponent-motion.gif"
+            motion_frames[0].save(path, save_all=True, append_images=motion_frames[1:], duration=50, loop=0, disposal=2)
+            exported.append(path)
         for path in exported:
             print(f"Preview: {path.name} ({path.stat().st_size} bytes)")
             if args.emit_base64:
                 # Keep CI logs small enough for the GitHub connector to read.
-                if path.name not in ("hit-effects.gif", "gameplay-headache.png", "miss-preview.png"):
+                if path.name not in ("hit-effects.gif", "gameplay-headache.png", "opponent-motion.gif"):
                     continue
                 data = base64.b64encode(path.read_bytes()).decode("ascii")
                 chunks = [data[i:i + 7000] for i in range(0, len(data), 7000)]
