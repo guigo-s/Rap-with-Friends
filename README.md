@@ -54,7 +54,7 @@ Capturas automáticas da versão com as artes da equipa:
 
 [Print de Nerves](docs/previews/gameplay-nerves.png) · [Print de Release](docs/previews/gameplay-release.png)
 
-O adversário usa as cinco poses do primeiro design aprovado, com jaqueta vermelha, óculos com raios e tênis verdes. Seus três ícones mudam conforme a vida dele: confiante a partir de 50%, irritado entre 25% e 50%, e desesperado até 25%.
+O adversário usa as cinco poses do primeiro design aprovado, com jaqueta vermelha, óculos com raios e tênis verdes. Os dois personagens têm três ícones conforme sua própria vida: confiante a partir de 50%, quase perdendo entre 25% e 50%, e desesperado até 25%. A jogadora mantém o cabelo castanho com azul e ganha suor, três linhas azuis e olhos em espiral nos estados de nervosismo.
 
 Os dois ícones da barra de vida têm 92 px de tamanho base e aumentam 20% na batida, regressando suavemente ao tamanho normal. A barra usa contorno preto com cantos retos, vermelho `#ff0000` para o adversário e verde `#66ff33` para o jogador, conforme a referência visual. Os ícones acompanham a divisão das cores. O efeito usa o tempo da música e o BPM, acompanha a pausa e funciona tanto com a arte da equipa como com os ícones provisórios.
 

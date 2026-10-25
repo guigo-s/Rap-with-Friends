@@ -17,11 +17,12 @@ class ArrowRenderingTests(unittest.TestCase):
             canvas.fill((0, 0, 0, 0))
             painter.character("opponent", 300, 600, 0.5, lane)
             self.assertEqual(canvas.get_bounding_rect().bottom, 600)
-        for health, state in ((0, "losing"), (0.25, "losing"), (0.251, "near_losing"),
-                              (0.499, "near_losing"), (0.5, "normal"), (1, "normal")):
-            with patch("rapfriends.visuals.pg.transform.smoothscale", wraps=pygame.transform.smoothscale) as scale:
-                painter.health_icon("opponent", 500, 637, health, 0.5)
-                self.assertIs(scale.call_args.args[0], painter.icons["opponent", state])
+        for who in ("opponent", "player"):
+            for health, state in ((0, "losing"), (0.25, "losing"), (0.251, "near_losing"),
+                                  (0.499, "near_losing"), (0.5, "normal"), (1, "normal")):
+                with patch("rapfriends.visuals.pg.transform.smoothscale", wraps=pygame.transform.smoothscale) as scale:
+                    painter.health_icon(who, 500, 637, health, 0.5)
+                    self.assertIs(scale.call_args.args[0], painter.icons[who, state])
         with patch.object(painter, "health_icon") as icon:
             painter.health_bar(0.8, 0.5)
             self.assertAlmostEqual(icon.call_args_list[0].args[3], 0.2)

@@ -22,14 +22,14 @@
   ],
   "icons": {
     "player": {
+      "normal": {
+        "file": "player-normal.png"
+      },
+      "near_losing": {
+        "file": "player-near-losing.png"
+      },
       "losing": {
-        "file": "player-losing.jpg",
-        "crop": [
-          85,
-          315,
-          800,
-          650
-        ]
+        "file": "player-losing.png"
       }
     },
     "opponent": {

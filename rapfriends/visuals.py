@@ -208,7 +208,7 @@ class Painter:
         state = "normal"
         if health <= 0.25:
             state = "losing"
-        elif who == "opponent" and health < 0.5:
+        elif health < 0.5:
             state = "near_losing"
         art = self.icons.get((who, state), self.icons.get((who, "normal")))
         if art:
