@@ -2,6 +2,16 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Inimigo aprovado e seis ícones de vida — 25/10/2026
+
+Código final: `5a71937dd0c3f545fcf681e36a0a3675ee0da722`, incluindo as poses do inimigo publicadas em `ba0fb2ff10eee9e6e3a1ef33a18bbb24789696a8`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40215934793): **40 testes e 16 batalhas automáticas aprovados**, incluindo instalação e exportação de capturas.
+
+O inimigo provisório foi substituído pelas cinco poses do PRIMEIRO design escolhido pelo responsável: idle, esquerda, baixo, cima e direita, com jaqueta vermelha, óculos com raios, cabelo crespo, calça azul e tênis verdes com estrelas. A extração usa uma única escala proporcional para as cinco poses, canvas RGBA 512 × 512 e pés ancorados em y=486. O balanço do metrônomo permanece.
+
+Os dois personagens têm ícones de confiante/ganhando, quase perdendo e perdendo. A seleção usa a vida de cada um: a partir de 50%, entre 25% e 50%, e até 25%, respectivamente. A energia do inimigo é o complemento da energia da jogadora. A pulsação na batida e o tamanho base de 92 px foram preservados. A jogadora mantém cabelo castanho com azul e olhos sem esclera branca; os estados de nervosismo têm três linhas azuis, suor e espirais. Os JPGs originais da artista permanecem preservados.
+
+O teste gráfico carrega as cinco poses, confirma os pés no chão e verifica a textura selecionada para os seis ícones nos limites de vida. `docs/previews/gameplay-headache.png` e `docs/previews/hit-effects.gif` foram exportados pelo jogo no Windows usando a versão final.
+
 ## Faixas adicionais e idle simplificado — 23/10/2026
 
 Código: `daab83bfc0bcac2c9bfebc51bd2ecd72e52e5a67`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40041708325): **39 testes e 16 batalhas automáticas aprovados**, com instalação independente, reprodução das cinco novas faixas, pausa e capturas. Os mesmos 39 testes também passaram localmente com SDL dummy.
