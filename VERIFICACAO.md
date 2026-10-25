@@ -2,6 +2,14 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Tamanho do adversário e dos ícones — 25/10/2026
+
+Código: `0a720ba3ac0a174c0906fcc72da29185502d509d`, incluindo o aumento do adversário de `af2ddb166d087be2ecef20278e306b5abb4ece0e`. [Verificação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40217923250): **40 testes e 16 batalhas automáticas aprovados**, com instalação e exportação de capturas.
+
+Na gameplay, o inimigo usa escala uniforme 1,25 em relação à jogadora. O desenho aprovado foi preservado; o render alinha os pés visíveis dos dois personagens ao chão em y=624, descontando a margem transparente dos sprites.
+
+Os ícones agora são dimensionados pela mesma altura visível: 92 px na escala base e até 110 px no pulso. A largura acompanha a proporção de cada rosto, sem distorção. O espaço entre os centros passou a 128 px para que o cabelo da jogadora não encoste no outro ícone durante o pulso. As três expressões e seus limites de vida continuam iguais. A captura `docs/previews/gameplay-headache.png` foi exportada pela versão final no Windows.
+
 ## Inimigo aprovado e seis ícones de vida — 25/10/2026
 
 Código final: `5a71937dd0c3f545fcf681e36a0a3675ee0da722`, incluindo as poses do inimigo publicadas em `ba0fb2ff10eee9e6e3a1ef33a18bbb24789696a8`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40215934793): **40 testes e 16 batalhas automáticas aprovados**, incluindo instalação e exportação de capturas.
