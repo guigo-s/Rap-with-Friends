@@ -2,6 +2,18 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Jogadora suave, idle parado e novas telas — 25/10/2026
+
+Código: `fb7a6c8752220afa925f783cbed0d228eea7a1b1`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40223665468): **49 testes e 16 batalhas automáticas aprovados**, com oito vitórias e oito derrotas, instalação e capturas.
+
+A jogadora usa a mesma suavização de inclinação/escala no canto que o adversário. Seu idle não tem pulso nem balanço periódico: apenas o assentamento da última pose, depois fica parado. Os testes verificam idle estático, continuidade das poses, pausa, reinício e pés apoiados. O adversário e os ícones mantêm seus pulsos.
+
+Ao chegar a zero de vida por nota perdida, sustain interrompido ou tecla errada com Ghost Tapping desligado, a música para e entra game over. A tela tem a pose azul de derrota própria da jogadora, microfone no chão, coração partido animado, Retry, seleção por teclas/clique e sons originais de queda e loop de retry. ENTER/R repete a mesma faixa/dificuldade, incluindo músicas da lista extra; ESC/menu restaura o menu normal. O curto início de derrota evita reinício acidental. Derrotas não atualizam recordes. Ghost Tapping continua sem impedir penalidades por notas perdidas.
+
+Vitória tem rank, score com contagem de entrada, combo, precisão, confetes, Full Combo/novo recorde e fanfarra original. Story Mode continua para a próxima faixa e sinaliza conclusão da week. A pausa ganhou botões de continuar, reiniciar e menu. A nova arte foi gerada a partir das referências aprovadas, preservando o design da artista; nenhuma arte/som do game over original foi copiada.
+
+Testes cobrem derrota por entrada errada, derrota com Ghost Tapping ligado, ausência de recorde em derrota, retry da mesma música extra, vitória e continuação da semana, além do PCM dos três novos sons. As prévias victory.png, gameover.png, player-motion.gif, gameplay-headache.png e hit-effects.gif em docs/previews foram geradas pelo jogo no Windows. Os GIFs são silenciosos. As cinco prévias são transmitidas nos logs; pausa e as demais capturas ficam no artefato do workflow.
+
 ## Movimento suave, Ghost Tapping e acabamento visual — 25/10/2026
 
 Código: `f8024339c4f4c43f6a984fbd898cdc7996f3f574`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40219936102): **44 testes e 16 batalhas automáticas aprovados**, incluindo instalação e exportação das prévias.
