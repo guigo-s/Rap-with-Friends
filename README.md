@@ -20,7 +20,7 @@ O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia
 
 ![Parque sem plateia](docs/previews/gameplay-sem-plateia.png)
 
-Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Cenário de batalha, adversário à esquerda, jogador à direita e quatro setas para cada lado. Inclui Headache, Nerves e Release, do mod Garcello, e uma música de demonstração original. Os personagens provisórios podem ser substituídos pela arte da equipa.
+Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Cenário de batalha, adversário à esquerda, jogador à direita e quatro setas para cada lado. Inclui Headache, Nerves e Release, do mod Garcello, e uma música de demonstração original. A jogadora e o adversário usam as artes preparadas a partir dos designs da artista.
 
 Repositório: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
@@ -48,11 +48,13 @@ O `CONFIGURAR.bat` já aponta para `guigo-s/Rap-with-Friends`, no ramo `main`. T
 
 ## Prints da gameplay
 
-Capturas automáticas da versão com as artes da equipa (corpos ainda provisórios):
+Capturas automáticas da versão com as artes da equipa:
 
 ![Headache](docs/previews/gameplay-headache.png)
 
 [Print de Nerves](docs/previews/gameplay-nerves.png) · [Print de Release](docs/previews/gameplay-release.png)
+
+O adversário usa as cinco poses do primeiro design aprovado, com jaqueta vermelha, óculos com raios e tênis verdes. Seus três ícones mudam conforme a vida dele: confiante a partir de 50%, irritado entre 25% e 50%, e desesperado até 25%.
 
 Os dois ícones da barra de vida têm 92 px de tamanho base e aumentam 20% na batida, regressando suavemente ao tamanho normal. A barra usa contorno preto com cantos retos, vermelho `#ff0000` para o adversário e verde `#66ff33` para o jogador, conforme a referência visual. Os ícones acompanham a divisão das cores. O efeito usa o tempo da música e o BPM, acompanha a pausa e funciona tanto com a arte da equipa como com os ícones provisórios.
 

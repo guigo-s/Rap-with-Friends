@@ -205,7 +205,11 @@ class Painter:
         pulse = math.exp(-10 * (beat - math.floor(beat)))
         scale = 1 + 0.2 * pulse
         y -= round(3 * pulse)
-        state = "losing" if health <= 0.25 else "normal"
+        state = "normal"
+        if health <= 0.25:
+            state = "losing"
+        elif who == "opponent" and health < 0.5:
+            state = "near_losing"
         art = self.icons.get((who, state), self.icons.get((who, "normal")))
         if art:
             size = round(HEALTH_ICON_SIZE * scale)

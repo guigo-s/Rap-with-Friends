@@ -3,14 +3,45 @@
   "background": "edge-black",
   "black_threshold": 22,
   "arrows": [
-    {"file": "left.jpg", "rotation": -90},
-    {"file": "down.jpg", "rotation": 0},
-    {"file": "up.jpg", "rotation": 180},
-    {"file": "right.jpg", "rotation": -90}
+    {
+      "file": "left.jpg",
+      "rotation": -90
+    },
+    {
+      "file": "down.jpg",
+      "rotation": 0
+    },
+    {
+      "file": "up.jpg",
+      "rotation": 180
+    },
+    {
+      "file": "right.jpg",
+      "rotation": -90
+    }
   ],
   "icons": {
     "player": {
-      "losing": {"file": "player-losing.jpg", "crop": [85, 315, 800, 650]}
+      "losing": {
+        "file": "player-losing.jpg",
+        "crop": [
+          85,
+          315,
+          800,
+          650
+        ]
+      }
+    },
+    "opponent": {
+      "normal": {
+        "file": "opponent-normal.png"
+      },
+      "near_losing": {
+        "file": "opponent-near-losing.png"
+      },
+      "losing": {
+        "file": "opponent-losing.png"
+      }
     }
   }
 }

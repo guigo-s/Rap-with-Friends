@@ -6,6 +6,27 @@ import tempfile
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário para testar o desenho")
 class ArrowRenderingTests(unittest.TestCase):
+    def test_opponent_poses_and_three_health_states_use_the_new_art(self):
+        import pygame
+        from unittest.mock import patch
+        from rapfriends.visuals import Painter
+        canvas = pygame.Surface((1280, 720), pygame.SRCALPHA)
+        painter = Painter(canvas, Path(__file__).resolve().parents[1])
+        for lane, state in ((None, "idle"), (0, "left"), (1, "down"), (2, "up"), (3, "right")):
+            self.assertEqual(len(painter.sprites["opponent", state]), 1)
+            canvas.fill((0, 0, 0, 0))
+            painter.character("opponent", 300, 600, 0.5, lane)
+            self.assertEqual(canvas.get_bounding_rect().bottom, 600)
+        for health, state in ((0, "losing"), (0.25, "losing"), (0.251, "near_losing"),
+                              (0.499, "near_losing"), (0.5, "normal"), (1, "normal")):
+            with patch("rapfriends.visuals.pg.transform.smoothscale", wraps=pygame.transform.smoothscale) as scale:
+                painter.health_icon("opponent", 500, 637, health, 0.5)
+                self.assertIs(scale.call_args.args[0], painter.icons["opponent", state])
+        with patch.object(painter, "health_icon") as icon:
+            painter.health_bar(0.8, 0.5)
+            self.assertAlmostEqual(icon.call_args_list[0].args[3], 0.2)
+            self.assertAlmostEqual(icon.call_args_list[1].args[3], 0.8)
+
     def test_empty_press_uses_miss_frames_and_never_singing_or_splash(self):
         import pygame
         from main import Game
