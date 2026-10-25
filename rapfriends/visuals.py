@@ -213,8 +213,9 @@ class Painter:
         art = self.icons.get((who, state), self.icons.get((who, "normal")))
         if art:
             size = round(HEALTH_ICON_SIZE * scale)
-            factor = size / max(art.get_size())
-            scaled = pg.transform.smoothscale(art, (max(1, int(art.get_width() * factor)), max(1, int(art.get_height() * factor))))
+            # Match visible height across both characters, preserving face shape.
+            factor = size / art.get_height()
+            scaled = pg.transform.smoothscale(art, (max(1, round(art.get_width() * factor)), size))
             self.s.blit(scaled, scaled.get_rect(center=(round(x), round(y))))
         else:
             color = LIME if who == "player" else CORAL
@@ -257,8 +258,8 @@ class Painter:
             pg.draw.rect(self.s, HEALTH_GREEN, (boundary, fill.y, green_width, fill.height))
         # Keep the enlarged heads visible even at either end of the bar.
         anchor = max(fill.left, min(fill.right, boundary))
-        self.health_icon("opponent", anchor - 56, 637, 1 - health, beat)
-        self.health_icon("player", anchor + 56, 637, health, beat)
+        self.health_icon("opponent", anchor - 64, 637, 1 - health, beat)
+        self.health_icon("player", anchor + 64, 637, health, beat)
 
     def background(self, t):
         self.s.fill(INK)
