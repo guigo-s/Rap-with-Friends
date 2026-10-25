@@ -346,8 +346,11 @@ class Painter:
             self.character(who, 160, 299, beat, lane, miss)
         finally:
             self.s = target
-        scaled = pg.transform.smoothscale(sprite, (432, 419))
-        target.blit(scaled, scaled.get_rect(midbottom=(x, y)))
+        scale = 1.25 if who == "opponent" else 1.0
+        scaled = pg.transform.smoothscale(sprite, (round(432 * scale), round(419 * scale)))
+        # Anchor the visible feet rather than the transparent canvas padding.
+        bottom = scaled.get_bounding_rect().bottom
+        target.blit(scaled, (round(x - scaled.get_width() / 2), round(y - bottom)))
 
     @staticmethod
     def bounce_scale(beat):
