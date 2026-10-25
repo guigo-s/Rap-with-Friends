@@ -2,6 +2,18 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Movimento suave, Ghost Tapping e acabamento visual — 25/10/2026
+
+Código: `f8024339c4f4c43f6a984fbd898cdc7996f3f574`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40219936102): **44 testes e 16 batalhas automáticas aprovados**, incluindo instalação e exportação das prévias.
+
+O adversário mantém as cinco poses aprovadas, tamanho 25% maior e apoio dos pés, com movimento secundário contínuo: balanço de idle, compressão sutil durante o canto e suavização exponencial de inclinação/escala ao mudar de direção e voltar ao idle. As artes não foram redesenhadas. O relógio é o da música, incluindo pausa e reinício. Testes verificam continuidade, congelamento, reinício e estabilidade entre taxas de quadros.
+
+Options agora tem Ghost Tapping ON/OFF, salvo em progress.json. O padrão é OFF. Ligado, teclas sem nota não reduzem vida, não quebram combo e não disparam a pose de erro; os alvos continuam respondendo às teclas. Acertos normais continuam funcionando. Notas perdidas e sustains interrompidos continuam penalizando. O teste verifica alternância pelo menu, gravação, carregamento, tecla vazia, acerto válido e penalidade com a opção desligada.
+
+O acabamento inclui sombra suave nos pés, vinheta discreta só no fundo, brilho no contorno dos receptores ativos, reflexo nas caudas das notas, estrelas brancas entre os fragmentos de acerto, sombra na tipografia e diagonais suaves nos menus, além do destaque da linha selecionada em Options. As artes originais, a tela sem faixas e os três estados de vida de cada personagem foram preservados. Texturas de efeitos são reutilizadas em cache.
+
+As prévias gameplay-headache.png, hit-effects.gif e opponent-motion.gif em docs/previews foram exportadas pela versão final no Windows. O GIF de movimento mostra 2,4 segundos do adversário em uma partida simulada, sem áudio. O exportador transmite essas três prévias nos logs; as demais continuam no artefato do workflow.
+
 ## Tamanho do adversário e dos ícones — 25/10/2026
 
 Código: `0a720ba3ac0a174c0906fcc72da29185502d509d`, incluindo o aumento do adversário de `af2ddb166d087be2ecef20278e306b5abb4ece0e`. [Verificação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40217923250): **40 testes e 16 batalhas automáticas aprovados**, com instalação e exportação de capturas.

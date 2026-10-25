@@ -8,6 +8,8 @@ HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e scor
 
 ![Splashes, plateia e julgamentos animados](docs/previews/hit-effects.gif)
 
+[Prévia do movimento suave do adversário](docs/previews/opponent-motion.gif)
+
 **Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental boom-bap original em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos acompanham as teclas até serem soltas, inclusive antes da contagem terminar; o canto exige uma nota válida; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
 
 ![Menu principal](docs/previews/menu.png)
