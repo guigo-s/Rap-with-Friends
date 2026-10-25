@@ -3,6 +3,17 @@ from rapfriends.motion import OpponentMotion
 
 
 class OpponentMotionTests(unittest.TestCase):
+    def test_player_idle_is_static_but_singing_eases(self):
+        motion = OpponentMotion(idle_bounce=False)
+        for beat in (0, 0.25, 0.5, 1, 2):
+            self.assertEqual(motion.sample(beat, None), (1.0, 0.0))
+        self.assertEqual(motion.sample(2, 3), (1.0, 0.0))
+        moving = motion.sample(2.03, 3)
+        self.assertNotEqual(moving, (1.0, 0.0))
+        self.assertEqual(motion.sample(2.03, 3), moving)
+        motion.sample(3, None)
+        self.assertAlmostEqual(motion.sample(6, None)[0], 1, places=8)
+
     def test_pose_change_eases_without_jumping_and_pause_freezes(self):
         motion = OpponentMotion()
         idle = motion.sample(0, None)

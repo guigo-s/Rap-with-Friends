@@ -1,8 +1,10 @@
 # Rap with Friends
 
+Telas de vitória, pausa e game over redesenhadas. Vitória mostra rank, score, combo, precisão e confetes; game over tem pose azul de derrota, coração partido, Retry e sons originais. A jogadora tem canto suavizado e idle parado.
+
 Visual com sombras suaves no chão, contraste discreto nas bordas do cenário, brilho nos receptores ativos, sustains com reflexo e partículas de acerto em estrela. As artes da artista são preservadas.
 
-HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e score com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. Plateia e idle seguem um mesmo metrônomo com inclinação alternada. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Com Ghost Tapping desligado, apertar fora de uma nota quebra o combo e conta um erro. Ligado em Options, teclas vazias não penalizam; notas perdidas e sustains interrompidos continuam contando. A escolha é salva; o padrão é desligado. O alvo continua acompanhando a tecla pressionada.
+HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e score com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. A plateia e o idle do adversário seguem o metrônomo. O idle da jogadora fica parado; as poses de canto dela usam a mesma suavização do adversário. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Com Ghost Tapping desligado, apertar fora de uma nota quebra o combo e conta um erro. Ligado em Options, teclas vazias não penalizam; notas perdidas e sustains interrompidos continuam contando. A escolha é salva; o padrão é desligado. O alvo continua acompanhando a tecla pressionada.
 
 ![Poses normais com dois frames](docs/previews/normal-animations.gif)
 
@@ -18,9 +20,9 @@ HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e scor
 
 Em **Options → Controls**, há duas teclas por direção. Usa as setas para selecionar uma célula e Enter para capturar a nova tecla, ou clica nela. Esc cancela; Backspace restaura WASD e setas. Conflitos trocam as duas teclas. Atalhos do sistema/menu são reservados. As escolhas são guardadas, utilizadas nos acertos e sustains e mostradas durante o jogo. Options também permite ajustar o offset de áudio, tela inteira, som e plateia.
 
-Interface inspirada no FNF: menu principal com Story Mode, Freeplay e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. Os personagens comprimem na batida e recuperam a altura com os pés apoiados. A jogadora usa o desenho original no idle, sem alternar frames. As quatro direções têm dois frames, no mesmo ritmo curto dos frames de erro. O primeiro frame preserva o desenho aprovado; o segundo acrescenta um pequeno movimento. Cada acerto reinicia a pose, incluindo notas repetidas. Os recordes dos mapas novos são separados dos antigos.
+Interface inspirada no FNF: menu principal com Story Mode, Freeplay e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. O adversário comprime na batida e recupera a altura com os pés apoiados. A jogadora suaviza as poses de canto, com o idle parado. A jogadora usa o desenho original no idle, sem alternar frames. As quatro direções têm dois frames, no mesmo ritmo curto dos frames de erro. O primeiro frame preserva o desenho aprovado; o segundo acrescenta um pequeno movimento. Cada acerto reinicia a pose, incluindo notas repetidas. Os recordes dos mapas novos são separados dos antigos.
 
-O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia. Pressiona **C** para alternar, inclusive durante a música, ou usa o botão **CENÁRIO** na seleção de faixas. A preferência é guardada. A jogadora já usa as cinco poses PNG criadas com base nas referências da equipa (idle, esquerda, baixo, cima e direita); são poses estáticas, com movimento no ritmo do jogo.
+O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia. Pressiona **C** para alternar, inclusive durante a música, ou usa o botão **CENÁRIO** na seleção de faixas. A preferência é guardada. A jogadora já usa as cinco poses PNG criadas com base nas referências da equipa (idle, esquerda, baixo, cima e direita); as quatro poses de canto têm dois frames e suavização, com o idle parado.
 
 ![Parque sem plateia](docs/previews/gameplay-sem-plateia.png)
 
@@ -71,7 +73,7 @@ Os dois ícones da barra de vida têm a mesma altura visual de 92 px e aumentam 
 - **Esc/P:** pausa; **R na pausa:** recomeçar; **Backspace na pausa:** menu.
 - **F11:** ecrã inteiro; **M:** som.
 
-Em **Jogar**, escolhe uma das quatro músicas com cima/baixo; esquerda/direita altera a dificuldade e Enter inicia a batalha. Controlas apenas as setas da direita. As setas da esquerda são executadas automaticamente pelo adversário. Nas notas com cauda, mantém a tecla até ao fim: completar a cauda vale mais 100 pontos; largar cedo quebra o combo e conta como falha. A música continua mesmo com falhas, para apresentações na escola.
+Em **Jogar**, escolhe uma das quatro músicas com cima/baixo; esquerda/direita altera a dificuldade e Enter inicia a batalha. Controlas apenas as setas da direita. As setas da esquerda são executadas automaticamente pelo adversário. Nas notas com cauda, mantém a tecla até ao fim: completar a cauda vale mais 100 pontos; largar cedo quebra o combo e conta como falha. Quando a vida chega a zero, a música para e aparece o game over com Retry. ENTER/R tenta novamente a mesma faixa; ESC volta ao menu.
 
 O modo fácil usa o mapa fácil do mod com velocidade de deslocação inferior; normal usa o respetivo mapa normal. Os recordes são separados por música e dificuldade. As faixas do mod usam os mapas temporais adaptados de FNF, não uma sequência aleatória gerada pelo programa. A sincronização pode ser ajustada em **Como jogar**.
 

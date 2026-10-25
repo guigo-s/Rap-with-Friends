@@ -1,5 +1,6 @@
 """Instrumental de demonstração original, sintetizado sem recursos externos."""
 from array import array
+from functools import lru_cache
 import math
 from pathlib import Path
 import random
@@ -15,6 +16,37 @@ def feedback_pcm(rate=22050, channels=1, confirm=False):
         frequency = (700 + 550 * t / duration) if confirm else 520
         value = int(math.sin(math.tau * frequency * t) * (1 - t / duration) ** 2 * 4000)
         pcm.extend([value] * channels)
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    return pcm.tobytes()
+
+
+@lru_cache(maxsize=12)
+def ending_pcm(kind, rate=22050, channels=1):
+    """Original defeat cue, quiet retry loop and short victory fanfare."""
+    duration = {"death": 0.7, "gameover": 4.0, "victory": 1.1}[kind]
+    pcm = array("h")
+    phase = 0.0
+    for i in range(round(duration * rate)):
+        t = i / rate
+        if kind == "death":
+            frequency = 65 + 220 * math.exp(-5 * t)
+            phase += math.tau * frequency / rate
+            value = math.sin(phase) * (1 - t / duration) ** 2 * 7000
+        elif kind == "gameover":
+            step = int(t / 0.5)
+            local = t % 0.5
+            frequency = (130.81, 0, 155.56, 0, 116.54, 0, 103.83, 0)[step % 8]
+            envelope = min(1, local / 0.015) * math.exp(-7 * local)
+            value = math.sin(math.tau * frequency * local) * envelope * 3300
+        else:
+            value = 0
+            for start, frequency, length in ((0, 523.25, 0.2), (0.16, 659.25, 0.2), (0.32, 783.99, 0.25), (0.55, 1046.5, 0.55)):
+                local = t - start
+                if 0 <= local < length:
+                    envelope = min(1, local / 0.008) * (1 - local / length) ** 2
+                    value += math.sin(math.tau * frequency * local) * envelope * 5200
+        pcm.extend([round(value)] * channels)
     if sys.byteorder != "little":
         pcm.byteswap()
     return pcm.tobytes()

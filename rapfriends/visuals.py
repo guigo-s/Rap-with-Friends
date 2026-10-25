@@ -66,6 +66,13 @@ class Painter:
         self.icons = {}
         self.animation_state = {}
         self.opponent_motion = OpponentMotion()
+        self.player_motion = OpponentMotion(idle_bounce=False)
+        self.death_art = None
+        death_path = root / "assets/characters/player/death.png"
+        if death_path.exists():
+            art = self.load_art(death_path, None, {})
+            factor = min(430 / art.get_width(), 390 / art.get_height())
+            self.death_art = pg.transform.smoothscale(art, (round(art.get_width() * factor), round(art.get_height() * factor)))
         skin_path = root / "assets" / "ui" / "skin.json"
         if skin_path.exists():
             skin = json.loads(skin_path.read_text(encoding="utf-8"))
@@ -428,17 +435,18 @@ class Painter:
         finally:
             self.s = target
         idle = lane is None and not miss
-        moving_opponent = who == "opponent" and not miss and (who, "idle") in self.sprites
-        if moving_opponent:
-            stretch, tilt = self.opponent_motion.sample(beat, lane)
+        moving_character = not miss and (who, "idle") in self.sprites
+        if moving_character:
+            motion = self.player_motion if who == "player" else self.opponent_motion
+            stretch, tilt = motion.sample(beat, lane)
             height = round(320 * stretch)
         else:
-            height = round(320 * self.bounce_scale(beat)) if idle else 320
+            height = round(320 * self.bounce_scale(beat)) if idle and who != "player" else 320
         bounced = pg.transform.smoothscale(frame, (320, height))
-        if idle or moving_opponent:
+        if idle or moving_character:
             # Lean only the upper strips; the shoe/ground anchor stays fixed.
-            if not moving_opponent:
-                _, tilt = metronome_motion(beat)
+            if not moving_character:
+                _, tilt = metronome_motion(beat) if who != "player" else (0, 0)
             leaned = pg.Surface(bounced.get_size(), pg.SRCALPHA)
             shear = math.tan(math.radians(tilt))
             for row in range(0, height, 4):

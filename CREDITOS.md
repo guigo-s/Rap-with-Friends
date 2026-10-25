@@ -41,3 +41,5 @@ Fontes dos arquivos e mapas, fixadas por revisão no gerador `tools/prepare_bonu
 As notas de canto, lados e sustains mantêm os tempos absolutos das fontes. Notas especiais de dano/veneno foram removidas; scripts, cinematics e mecânicas próprias dos mods não são reproduzidos. Madness inclui Normal e Hard; as restantes faixas usam o único mapa selecionado, sem redução automática das notas no modo Fácil. Os JSON originais estão em `charts/source-bonus`.
 
 Ícones da jogadora: três estados redesenhados com assistência de IA a partir das referências da artista e do sprite aprovado, preservando cabelo castanho/azul, olhos sem esclera branca e sinais de nervosismo azuis. PNGs em `assets/ui/player-*.png`; o JPG original da artista permanece preservado.
+
+Tela de game over: pose de derrota da jogadora gerada com assistência de IA a partir do sprite e da reação azul aprovados, preservando o design da artista. Coração partido, layout, confetes e sons de derrota, retry e vitória são originais do projeto, com inspiração de interface no FNF. Os sons são sintetizados em `rapfriends/audio.py`; não foram copiados do jogo original.

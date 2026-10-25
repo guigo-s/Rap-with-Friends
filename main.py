@@ -20,7 +20,7 @@ except ImportError:
     print("Falta o Pygame. Execute: python -m pip install -r requirements.txt")
     raise SystemExit(1)
 
-from rapfriends.audio import generate_demo, feedback_pcm
+from rapfriends.audio import generate_demo, feedback_pcm, ending_pcm
 from rapfriends.model import Session, load_chart
 from rapfriends.controls import validate_bindings, rebind
 from rapfriends.feedback import judgement_style
@@ -122,9 +122,16 @@ class Game:
         self.music_started = False
         self.buttons = []
         self.notice = ""
+        self.screen_started = time.perf_counter()
+        self.death_selected = 0
+        self.ending_channel = None
+        self.ending_loop_started = False
         if self.audio_ok:
             rate, _, channels = pg.mixer.get_init()
             self.ui_sounds = {kind: pg.mixer.Sound(buffer=feedback_pcm(rate, channels, kind == "confirm")) for kind in ("hover", "confirm")}
+            for kind in ("death", "gameover", "victory"):
+                self.ui_sounds[kind] = pg.mixer.Sound(buffer=ending_pcm(kind, rate, channels))
+                self.ui_sounds[kind].set_volume(0.45)
             lobby = ROOT / "assets/music/lobby.ogg"
             if lobby.exists():
                 try:
@@ -143,6 +150,8 @@ class Game:
 
     def update_lobby(self):
         if not self.lobby_sound or self.testing:
+            return
+        if self.state == "result" and time.perf_counter() - self.screen_started < 1.1:
             return
         if self.state in ("menu", "songs", "extras", "help", "controls", "result"):
             if self.lobby_channel is None or not self.lobby_channel.get_busy():
@@ -222,6 +231,7 @@ class Game:
                 self.notice = "Não foi possível guardar o recorde."
 
     def start(self):
+        self.stop_music()
         if self.lobby_channel:
             self.lobby_channel.stop()
             self.lobby_channel = None
@@ -262,6 +272,27 @@ class Game:
     def stop_music(self):
         if self.audio_ok:
             pg.mixer.music.stop()
+        if self.ending_channel:
+            self.ending_channel.stop()
+            self.ending_channel = None
+
+    def play_ending_sound(self, kind, loops=0):
+        if self.audio_ok and not self.testing:
+            self.ending_channel = self.ui_sounds[kind].play(loops=loops)
+            if self.ending_channel:
+                self.ending_channel.set_volume(0 if self.muted else 1)
+
+    def die(self):
+        if self.state == "gameover":
+            return
+        self.stop_music()
+        self.pressed_keys.clear()
+        self.new_record = False
+        self.screen_started = time.perf_counter()
+        self.death_selected = 0
+        self.ending_loop_started = False
+        self.state = "gameover"
+        self.play_ending_sound("death")
 
     def pause(self):
         if self.state == "play":
@@ -280,14 +311,24 @@ class Game:
     def finish(self):
         self.stop_music()
         self.session.advance(self.duration + 1)
+        if self.session.health <= 0:
+            self.die()
+            return
         key = self.record_key
         self.new_record = self.session.score > self.records.get(key, 0)
         self.records[key] = max(self.records.get(key, 0), self.session.score)
         self.save()
         self.state = "result"
+        self.screen_started = time.perf_counter()
+        self.play_ending_sound("victory")
 
     def update(self, now=None):
         self.update_lobby()
+        if self.state == "gameover":
+            if not self.ending_loop_started and time.perf_counter() - self.screen_started >= 0.8:
+                self.play_ending_sound("gameover", loops=-1)
+                self.ending_loop_started = True
+            return
         if self.state != "play":
             return
         now = time.perf_counter() if now is None else now
@@ -316,10 +357,14 @@ class Game:
                 self.poses["player"] = (note.lane, self.song_time + 0.12)
                 self.flash[note.lane] = self.song_time + 0.08
         self.splashes = [s for s in self.splashes if 0 <= self.song_time - s[2] < 0.32]
+        if self.session.health <= 0:
+            self.die()
+            return
         if raw >= self.duration + 0.4:
             self.finish()
 
     def enter_menu(self):
+        self.stop_music()
         self.catalog = self.regular_catalog
         self.extra_mode = False
         self.story_mode = False
@@ -423,6 +468,8 @@ class Game:
             self.muted = not self.muted
             if self.audio_ok:
                 pg.mixer.music.set_volume(0 if self.muted else 0.7)
+            if self.ending_channel:
+                self.ending_channel.set_volume(0 if self.muted else 1)
             self.save()
         elif self.state == "menu":
             if key in (pg.K_UP, pg.K_w):
@@ -502,6 +549,8 @@ class Game:
                 elif not self.ghost_tapping and not any(n.side == "player" and n.lane == lane and n.hit and n.length and not n.hold_broken and not n.hold_done and self.song_time <= n.time + n.length for n in self.session.notes):
                     self.session.wrong_press(self.song_time)
                     self.trigger_miss_pose(lane)
+                    if self.session.health <= 0:
+                        self.die()
         elif self.state == "pause":
             if key in (pg.K_ESCAPE, pg.K_p, pg.K_RETURN, pg.K_SPACE):
                 self.pause()
@@ -511,6 +560,17 @@ class Game:
             elif key == pg.K_BACKSPACE:
                 self.stop_music()
                 self.enter_menu()
+        elif self.state == "gameover":
+            if key == pg.K_ESCAPE:
+                self.enter_menu()
+            elif time.perf_counter() - self.screen_started < 0.65:
+                return
+            elif key in (pg.K_UP, pg.K_DOWN, pg.K_LEFT, pg.K_RIGHT, pg.K_w, pg.K_s):
+                self.death_selected = 1 - self.death_selected
+            elif key == pg.K_r:
+                self.start()
+            elif key in (pg.K_RETURN, pg.K_SPACE):
+                self.gameover_action(self.death_selected)
         elif self.state == "result":
             if key == pg.K_r:
                 self.start()
@@ -761,33 +821,93 @@ class Game:
 
     def pause_overlay(self):
         overlay = pg.Surface((1280, 720), pg.SRCALPHA)
-        overlay.fill((10, 12, 20, 220))
+        overlay.fill((7, 10, 23, 220))
         self.canvas.blit(overlay, (0, 0))
         d = self.draw
-        d.text("PAUSA", 68, PAPER, (640, 242), "center", True)
-        d.text("Respira. O palco espera por ti.", 24, MUTED, (640, 317), "center")
-        self.button("CONTINUAR", (430, 370, 420, 56), self.pause, True)
-        d.text("R recomeçar   /   BACKSPACE voltar ao menu", 18, MUTED, (640, 469), "center")
+        d.panel((386, 158, 508, 410), (26, 31, 52), 24, (80, 98, 139))
+        d.lettering("PAUSA", 63, CYAN, (640, 226), -3)
+        d.text("O palco espera por você.", 21, MUTED, (640, 282), "center")
+        self.button("CONTINUAR", (430, 323, 420, 56), self.pause, True)
+        self.button("REINICIAR", (430, 397, 420, 56), self.start)
+        self.button("VOLTAR AO MENU", (430, 471, 420, 56), self.enter_menu)
+        d.text("ESC continuar   /   R reiniciar   /   BACKSPACE menu", 18, MUTED, (640, 624), "center")
+
+    def gameover_action(self, index):
+        if index == 0:
+            self.start()
+        else:
+            self.enter_menu()
+
+    def gameover(self):
+        d = self.draw
+        age = max(0, time.perf_counter() - self.screen_started)
+        fall = 1 - (1 - min(1, age / 0.6)) ** 3
+        self.canvas.fill((3, 4, 10))
+        pg.draw.ellipse(self.canvas, (9, 20, 38), (100, 568, 450, 34))
+        if d.death_art:
+            self.canvas.blit(d.death_art, d.death_art.get_rect(midbottom=(330, round(475 + 115 * fall))))
+        else:
+            d.character("player", 330, 590, 0, 0, miss=True)
+        # Two separated halves, drawn as original vector art.
+        for side in (-1, 1):
+            points = [(-2, -8), (-13, -18), (-27, -13), (-31, -1), (-27, 10),
+                      (-3, 31), (2, 12), (-6, 1)]
+            cx = 330 + side * (3 + 12 * fall)
+            cy = 130 + 16 * fall
+            polygon = [(cx - side * px, cy + py) for px, py in points]
+            pg.draw.polygon(self.canvas, (255, 79, 128), polygon)
+        d.lettering("GAME OVER", 51, (155, 175, 225), (850, 132), -3)
+        d.lettering("RETRY?", 91, CYAN, (850, 247), 3)
+        d.text(f"{self.meta['title']}  /  {self.mode_name}", 21, MUTED, (850, 325), "center", True)
+        if age >= 0.65:
+            for i, label in enumerate(("TENTAR NOVAMENTE", "VOLTAR AO MENU")):
+                selected = self.death_selected == i
+                rect = pg.Rect(590, 377 + i * 87, 525, 66)
+                if selected:
+                    d.selection(rect)
+                title = d.lettering(label, 36 if selected else 30, PAPER if selected else MUTED, rect.center, -2 if selected else 0)
+                self.buttons.append((rect.union(title), lambda i=i: self.gameover_action(i)))
+        d.text(f"Score: {self.session.score:06d}   /   Erros: {self.session.misses}", 21, MUTED, (850, 594), "center", True)
+        d.text("ENTER tentar de novo   /   SETAS escolher   /   ESC menu", 18, MUTED, (640, 687), "center")
 
     def result(self):
         d, s = self.draw, self.session
+        age = max(0, time.perf_counter() - self.screen_started)
+        reveal = 1 - (1 - min(1, age / 0.8)) ** 3
         grade = "S" if s.accuracy >= 95 else "A" if s.accuracy >= 85 else "B" if s.accuracy >= 70 else "C" if s.accuracy >= 50 else "D"
-        d.text("BATALHA TERMINADA!", 48, PAPER, (70, 65), bold=True)
-        d.text(f"{self.meta['title']} / {self.mode_name} — partilha o palco com os teus amigos.", 22, MUTED, (72, 137))
-        d.panel((70, 206, 310, 355), LIME, 24)
-        d.text("O TEU RITMO", 18, INK, (225, 245), "center", True)
-        d.text(grade, 172, INK, (225, 383), "center", True)
-        d.text(f"{s.accuracy:.1f}% PRECISÃO", 22, INK, (225, 517), "center", True)
-        for i, (label, value) in enumerate((("PONTUAÇÃO", f"{s.score:06d}"), ("MELHOR COMBO", f"{s.max_combo}x"), ("ACERTOS / FALHAS", f"{s.hits} / {s.misses}"))):
-            y = 218 + i * 110
-            d.text(label, 16, MUTED, (435, y), bold=True)
-            d.text(value, 42, PAPER, (435, y + 26), bold=True)
-        d.character("player", 1080, 526, time.perf_counter() * 112 / 60)
+        self.canvas.fill((17, 19, 36))
+        pg.draw.polygon(self.canvas, (57, 31, 78), [(0, 0), (480, 0), (590, 720), (0, 720)])
+        for i in range(32):
+            y = -25 + ((age * 0.28 + i * 0.071) % 1) * 770
+            x = (i * 137 + 35) % 1280
+            color = (CYAN, LIME, PURPLE, CORAL)[i % 4]
+            pg.draw.polygon(self.canvas, color, [(x, y), (x + 4, y - 5), (x + 9, y + 3), (x + 5, y + 8)])
+        d.lettering("VITÓRIA!", 68, CYAN, (867, 75), -4)
+        d.text(f"{self.meta['title']}  /  {self.mode_name}", 22, PAPER, (867, 143), "center", True)
+        badges = []
+        if s.misses == 0 and s.hits:
+            badges.append("FULL COMBO")
         if self.new_record:
-            d.text("NOVO RECORDE!", 22, CORAL, (935, 224), bold=True)
-        self.button("PRÓXIMA FAIXA" if self.story_mode and self.song_index < 2 else "JOGAR OUTRA VEZ", (435, 571, 380, 56), self.result_action, True)
-        self.button("MENU", (840, 571, 320, 56), self.enter_menu)
-        self.footer(self.notice or "ENTER continuar   /   R repetir   /   ESC menu")
+            badges.append("NOVO RECORDE")
+        if self.story_mode and self.song_index == 2:
+            badges.append("WEEK CONCLUÍDA")
+        d.text("  /  ".join(badges), 19, LIME, (867, 180), "center", True)
+        d.text("RANK", 23, PAPER, (255, 80), "center", True)
+        d.lettering(grade, 176, LIME if grade in ("S", "A") else PAPER, (255, 216), -7)
+        d.character("player", 265, 587, 0)
+        for i, (label, value) in enumerate((("PONTUAÇÃO", f"{round(s.score * reveal):06d}"),
+                                           ("MELHOR COMBO", f"{s.max_combo}x"),
+                                           ("ACERTOS / ERROS", f"{s.hits} / {s.misses}"))):
+            rect = pg.Rect(555, 220 + i * 102, 625, 84)
+            d.panel(rect.move(0, 5), (9, 11, 25), 16)
+            d.panel(rect, (34, 38, 61), 16, (70, 79, 115))
+            d.text(label, 17, MUTED, (580, rect.y + 16), bold=True)
+            d.text(value, 35, PAPER, (1155, rect.centery + 3), "midright", True)
+        d.text(f"{s.accuracy:.1f}% PRECISÃO", 24, CYAN, (865, 550), "center", True)
+        next_label = "PRÓXIMA FAIXA" if self.story_mode and self.song_index < 2 else "REPETIR WEEK" if self.story_mode else "JOGAR NOVAMENTE"
+        self.button(next_label, (555, 599, 385, 59), self.result_action, True)
+        self.button("MENU", (965, 599, 215, 59), self.enter_menu)
+        d.text("ENTER continuar   /   R repetir   /   ESC menu", 18, MUTED, (640, 696), "center")
 
     def result_action(self):
         if self.story_mode and self.song_index < 2:
@@ -816,6 +936,8 @@ class Game:
                 self.pause_overlay()
         elif self.state == "result":
             self.result()
+        elif self.state == "gameover":
+            self.gameover()
         self.interactive_buttons(t)
         width, height = self.window.get_size()
         ratio = min(width / 1280, height / 720)
@@ -867,7 +989,9 @@ def smoke_test(game):
             game.start()
             game.update(game.origin)
             game.update(game.origin + game.duration + 1)
-            assert game.state == "result" and game.session.hits == 0 and game.session.misses > 0
+            assert game.state == "gameover" and game.session.hits == 0 and game.session.misses > 0
+            game.screen_started -= 1
+            game.render()
             total += 2
     game.state = "songs"
     game.render()
@@ -880,7 +1004,7 @@ def main():
     parser = argparse.ArgumentParser(description="Rap with Friends")
     parser.add_argument("--smoke-test", action="store_true")
     parser.add_argument("--screenshot", type=Path)
-    parser.add_argument("--screen", choices=("menu", "songs", "play", "help", "controls", "result"), default="menu")
+    parser.add_argument("--screen", choices=("menu", "songs", "play", "pause", "help", "controls", "result", "gameover"), default="menu")
     parser.add_argument("--song", choices=("headache", "nerves", "release", "demo"), default="headache")
     parser.add_argument("--preview-health", type=float, default=0.6, help="Energia apenas para capturas de desenvolvimento")
     parser.add_argument("--stage", choices=("crowd", "empty"), default="crowd", help="Cenário para capturas de desenvolvimento")
@@ -892,13 +1016,26 @@ def main():
     if args.smoke_test:
         smoke_test(game)
     if args.screenshot:
-        if args.screen in ("play", "result"):
+        if args.screen in ("play", "pause", "result", "gameover"):
             game.start()
             if args.screen == "result":
+                for note in game.session.notes:
+                    game.session.advance(note.time)
+                    game.session.advance_holds(note.time, set(range(4)))
+                    if note.side == "player":
+                        game.session.hit(note.lane, note.time)
+                game.session.advance_holds(game.duration, set(range(4)))
                 game.finish()
+                game.screen_started -= 1.5
+            elif args.screen == "gameover":
+                game.session.health = 0
+                game.die()
+                game.screen_started -= 1.5
             else:
                 game.song_time = 12.8
                 game.session.health = max(0.0, min(1.0, args.preview_health))
+                if args.screen == "pause":
+                    game.pause()
         else:
             game.state = args.screen
         game.render()

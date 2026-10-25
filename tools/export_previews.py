@@ -49,6 +49,35 @@ def main():
             pg.image.save(game.canvas, str(path))
             exported.append(path)
         game.story_mode = False
+        prepare(game, "headache", 0, 0.8)
+        prepare(game, "headache", game.duration - 0.01, 0.8)
+        game.finish()
+        game.screen_started -= 1.5
+        game.render()
+        path = args.output / "victory.png"
+        pg.image.save(game.canvas, str(path))
+        exported.append(path)
+        game.start()
+        game.song_time = 12.8
+        game.pause()
+        game.render()
+        path = args.output / "pause.png"
+        pg.image.save(game.canvas, str(path))
+        exported.append(path)
+        game.start()
+        origin = game.origin
+        game.update(origin)
+        for note in game.session.notes:
+            game.update(origin + note.time + 0.16)
+            if game.state == "gameover":
+                break
+        if game.state != "gameover":
+            raise RuntimeError("A simulação sem acertos deveria terminar em game over.")
+        game.screen_started -= 1.5
+        game.render()
+        path = args.output / "gameover.png"
+        pg.image.save(game.canvas, str(path))
+        exported.append(path)
         for song_id, timestamp, health in (("headache", 44.2, 0.65), ("nerves", 33.7, 0.18), ("release", 67.2, 0.8)):
             prepare(game, song_id, timestamp, health)
             path = args.output / f"gameplay-{song_id}.png"
@@ -111,34 +140,35 @@ def main():
             path = args.output / "hit-effects.gif"
             effect_frames[0].save(path, save_all=True, append_images=effect_frames[1:], duration=[30,30,40]*5, loop=0, disposal=2)
             exported.append(path)
-            motion_frames = []
-            origin = prepare(game, "headache", 44.2, 0.65)
-            previous = 44.2
-            keys = (pg.K_LEFT, pg.K_DOWN, pg.K_UP, pg.K_RIGHT)
-            for index in range(48):
-                timestamp = 44.2 + index * 0.05
-                for note in game.session.notes:
-                    if note.side == "player" and not note.resolved and previous < note.time <= timestamp:
-                        game.update(origin + note.time)
-                        game.event(pg.event.Event(pg.KEYDOWN, key=keys[note.lane]))
-                game.update(origin + timestamp)
-                game.render()
-                crop = game.canvas.subsurface(pg.Rect(90, 175, 450, 480))
-                motion_frames.append(Image.frombytes("RGB", crop.get_size(), pg.image.tobytes(crop, "RGB")).resize((300, 320)))
-                previous = timestamp
-            contact = Image.new("RGB", (300 * 12, 320 * 4))
-            for index, frame in enumerate(motion_frames):
-                contact.paste(frame, ((index % 12) * 300, (index // 12) * 320))
-            palette = contact.quantize(colors=128)
-            motion_frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in motion_frames]
-            path = args.output / "opponent-motion.gif"
-            motion_frames[0].save(path, save_all=True, append_images=motion_frames[1:], duration=50, loop=0, disposal=2)
-            exported.append(path)
+            for who, crop_rect in (("opponent", pg.Rect(60, 175, 480, 480)), ("player", pg.Rect(760, 175, 480, 480))):
+                motion_frames = []
+                origin = prepare(game, "headache", 44.2, 0.65)
+                previous = 44.2
+                keys = (pg.K_LEFT, pg.K_DOWN, pg.K_UP, pg.K_RIGHT)
+                for index in range(48):
+                    timestamp = 44.2 + index * 0.05
+                    for note in game.session.notes:
+                        if note.side == "player" and not note.resolved and previous < note.time <= timestamp:
+                            game.update(origin + note.time)
+                            game.event(pg.event.Event(pg.KEYDOWN, key=keys[note.lane]))
+                    game.update(origin + timestamp)
+                    game.render()
+                    crop = game.canvas.subsurface(crop_rect)
+                    motion_frames.append(Image.frombytes("RGB", crop.get_size(), pg.image.tobytes(crop, "RGB")).resize((320, 320)))
+                    previous = timestamp
+                contact = Image.new("RGB", (320 * 12, 320 * 4))
+                for index, frame in enumerate(motion_frames):
+                    contact.paste(frame, ((index % 12) * 320, (index // 12) * 320))
+                palette = contact.quantize(colors=128)
+                motion_frames = [frame.quantize(palette=palette, dither=Image.Dither.NONE) for frame in motion_frames]
+                path = args.output / f"{who}-motion.gif"
+                motion_frames[0].save(path, save_all=True, append_images=motion_frames[1:], duration=50, loop=0, disposal=2)
+                exported.append(path)
         for path in exported:
             print(f"Preview: {path.name} ({path.stat().st_size} bytes)")
             if args.emit_base64:
                 # Keep CI logs small enough for the GitHub connector to read.
-                if path.name not in ("hit-effects.gif", "gameplay-headache.png", "opponent-motion.gif"):
+                if path.name not in ("hit-effects.gif", "gameplay-headache.png", "player-motion.gif", "victory.png", "gameover.png"):
                     continue
                 data = base64.b64encode(path.read_bytes()).decode("ascii")
                 chunks = [data[i:i + 7000] for i in range(0, len(data), 7000)]
