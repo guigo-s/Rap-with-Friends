@@ -3,7 +3,7 @@ from rapfriends.motion import OpponentMotion
 
 
 class OpponentMotionTests(unittest.TestCase):
-    def test_player_idle_is_static_but_singing_eases(self):
+    def test_singing_controller_settles_without_adding_a_second_idle_sway(self):
         motion = OpponentMotion(idle_bounce=False)
         for beat in (0, 0.25, 0.5, 1, 2):
             self.assertEqual(motion.sample(beat, None), (1.0, 0.0))

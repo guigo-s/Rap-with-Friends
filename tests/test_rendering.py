@@ -207,10 +207,7 @@ class ArrowRenderingTests(unittest.TestCase):
                 canvas.fill((0, 0, 0, 0))
                 painter.character(who, 200, 380, beat)
                 bounds.append(canvas.get_bounding_rect())
-            if who == "opponent":
-                self.assertGreater(bounds[0].top, bounds[1].top)
-            else:
-                self.assertEqual(bounds[0].top, bounds[1].top)
+            self.assertGreater(bounds[0].top, bounds[1].top)
             self.assertEqual(bounds[0].top, bounds[2].top)
             self.assertEqual({b.bottom for b in bounds}, {380})
 

@@ -435,18 +435,20 @@ class Painter:
         finally:
             self.s = target
         idle = lane is None and not miss
-        moving_character = not miss and (who, "idle") in self.sprites
+        moving_character = not miss and (who, "idle") in self.sprites and not (who == "player" and idle)
         if moving_character:
             motion = self.player_motion if who == "player" else self.opponent_motion
             stretch, tilt = motion.sample(beat, lane)
             height = round(320 * stretch)
         else:
-            height = round(320 * self.bounce_scale(beat)) if idle and who != "player" else 320
+            if who == "player" and idle:
+                self.player_motion.sample(beat, None)
+            height = round(320 * self.bounce_scale(beat)) if idle else 320
         bounced = pg.transform.smoothscale(frame, (320, height))
         if idle or moving_character:
             # Lean only the upper strips; the shoe/ground anchor stays fixed.
             if not moving_character:
-                _, tilt = metronome_motion(beat) if who != "player" else (0, 0)
+                _, tilt = metronome_motion(beat)
             leaned = pg.Surface(bounced.get_size(), pg.SRCALPHA)
             shear = math.tan(math.radians(tilt))
             for row in range(0, height, 4):
