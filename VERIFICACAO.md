@@ -2,6 +2,16 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Play, fontes urbanas e novo lobby — 26/10/2026
+
+Validação local Linux com Python 3.12 e pygame-ce 2.5.3, drivers SDL dummy: **56 testes aprovados, sem skips**, incluindo sete regressões novas da interface. Smoke test com **16 batalhas**: oito vitórias e oito derrotas. O workflow Windows continua validando instalação, rollback e capturas após a publicação; os resultados históricos abaixo correspondem às versões indicadas.
+
+Story Mode foi removido do fluxo, dos comandos e da exportação de capturas. O menu tem apenas Play e Options. A seleção de músicas tem rolagem suave, mouse/roda/setas, recorde por faixa/dificuldade e prévia com Espaço sem sobrepor o lobby. A pausa tem três escolhas navegáveis. Vitória volta ao Play preservando a seleção; Replay/R repete. Morte em fundo preto usa Retry, mantém a faixa/dificuldade e não grava recordes. Transições de confirmação não bloqueiam o loop nem executam a ação duas vezes.
+
+Onstreet e STREET demo do DaFont foram incluídas sem alteração; créditos e restrições pessoais/demo constam em assets/fonts/FONTES-TERCEIROS.md. Os testes verificam fallback para acentos e glifos ausentes da demo. O novo lobby é uma composição original a 102 BPM, 16 compassos, 37,647 segundos, PCM mono 22.050 Hz convertido para Vorbis. Pico do PCM: 19.547/32.767, sem clipping. O pulso do menu usa o início real da reprodução. O gerador reproduz o WAV sem dependências extras.
+
+Os prints foram exportados diretamente pelo jogo, incluindo Play, opções, controles, pausa, vitória e game over. Fontes do FNF e lista dos comportamentos adaptados: docs/INTERFACE.md. O idle antigo da jogadora continua com a compressão e inclinação do metrônomo, junto com a plateia; o canto continua suave. A restauração do idle foi publicada na versão 12d00fef943c9fc343e0c53cdb939aa27a954f55 e é coberta novamente pelos testes de renderização desta versão.
+
 ## Jogadora suave, idle parado e novas telas — 25/10/2026
 
 Código: `fb7a6c8752220afa925f783cbed0d228eea7a1b1`. [Validação Windows](https://github.com/guigo-s/Rap-with-Friends/actions/runs/40223665468): **49 testes e 16 batalhas automáticas aprovados**, com oito vitórias e oito derrotas, instalação e capturas.

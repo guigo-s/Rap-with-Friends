@@ -52,47 +52,74 @@ def ending_pcm(kind, rate=22050, channels=1):
     return pcm.tobytes()
 
 
+LOBBY_BPM = 102
+
+
 def generate_lobby(path: Path, rate=22050):
-    """Original 8-bar, 92 BPM swung boom-bap loop, without external samples."""
-    bpm, beats = 92, 32
-    step = 60 / bpm
+    """Original 16-bar funk/hip-hop loop: drums, syncopated bass, organ and hook.
+
+    No FNF recordings or melody are sampled. Deterministic and reproducible.
+    """
+    step, beats = 60 / LOBBY_BPM, 64
     size = round(beats * step * rate)
     samples = array("f", [0]) * size
-    rng = random.Random(983)
+    rng = random.Random(20261026)
 
     def voice(beat, duration, frequency, volume, kind):
         start = round(beat * step * rate)
         phase = 0.0
         for i in range(round(duration * rate)):
             t = i / rate
-            envelope = min(1, t / 0.004) * math.exp(-t * (12 if kind in ("kick", "snare") else 7))
+            attack = min(1, t / 0.006)
+            release = min(1, max(0, duration - t) / 0.055)
             if kind == "kick":
-                phase += math.tau * (43 + 100 * math.exp(-t * 45)) / rate
-                value = math.sin(phase)
+                phase += math.tau * (47 + 130 * math.exp(-t * 42)) / rate
+                value = math.sin(phase) * math.exp(-t * 15) + rng.uniform(-1, 1) * math.exp(-t * 180) * 0.15
             elif kind == "snare":
-                value = rng.uniform(-1, 1) * 0.75 + math.sin(math.tau * 175 * t) * 0.25
+                value = (rng.uniform(-1, 1) * 0.72 + math.sin(math.tau * 185 * t) * 0.28) * math.exp(-t * 20)
             elif kind == "hat":
-                value = rng.uniform(-1, 1) * math.exp(-t * 60)
+                value = rng.uniform(-1, 1) * math.exp(-t * 65)
+            elif kind == "bass":
+                p = math.tau * frequency * t
+                value = (math.sin(p) + 0.32 * math.sin(p * 2) + 0.11 * math.sin(p * 3)) * math.exp(-t * 5)
+            elif kind == "organ":
+                p = math.tau * frequency * t
+                value = (math.sin(p) + 0.32 * math.sin(p * 2) + 0.22 * math.sin(p * 4)) * math.exp(-t * 6)
             else:
-                value = math.sin(math.tau * frequency * t) + 0.16 * math.sin(math.tau * frequency * 2 * t)
-            samples[(start + i) % size] += value * envelope * volume
+                # Rounded brass-like lead; small vibrato and an octave response.
+                p = math.tau * frequency * t + 0.025 * math.sin(math.tau * 5.5 * t)
+                value = (math.sin(p) + 0.28 * math.sin(2 * p) + 0.13 * math.sin(3 * p)) * math.exp(-t * 4)
+            samples[(start + i) % size] += value * attack * release * volume
 
-    roots = (65.406, 58.27, 51.913, 58.27)
-    for bar in range(8):
+    def midi(note):
+        return 440 * 2 ** ((note - 69) / 12)
+
+    roots = (39, 44, 46, 37)
+    hook = ((0.5, 75), (1.25, 78), (1.75, 82), (2.75, 80), (3.5, 78))
+    for bar in range(16):
         base, root = bar * 4, roots[bar % 4]
-        for beat in (0, 1.75, 2.5):
-            voice(base + beat, 0.35, 0, 0.60, "kick")
+        kicks = (0, 1.5, 2.75) if bar % 2 == 0 else (0, 0.75, 2, 3.5)
+        for beat in kicks:
+            voice(base + beat, 0.33, 0, 0.65, "kick")
         for beat in (1, 3):
-            voice(base + beat + 0.025, 0.20, 0, 0.32, "snare")
+            voice(base + beat, 0.22, 0, 0.30, "snare")
+        if bar % 4 == 3:
+            voice(base + 3.75, 0.11, 0, 0.12, "snare")
         for i in range(8):
-            voice(base + i // 2 + (0.58 if i % 2 else 0), 0.08, 0, 0.12 if i % 2 == 0 else 0.075, "hat")
-        for beat in (0, 1.75, 2.5, 3.5):
-            voice(base + beat, 0.35, root, 0.25, "bass")
-        for ratio in (4, 4.75, 6, 7):
-            voice(base + 0.12, 0.72, root * ratio, 0.045, "keys")
-        for beat, ratio in ((1.5, 8), (2.75, 6), (3.58, 7)):
-            voice(base + beat, 0.17, root * ratio, 0.075, "keys")
-    pcm = array("h", (round(math.tanh(value) * 26000) for value in samples))
+            beat = i / 2 + (0.025 if i % 2 else 0)
+            voice(base + beat, 0.095, 0, 0.12 if i % 2 == 0 else 0.075, "hat")
+        for beat, note in ((0, root), (0.75, root + 12), (1.5, root + 7), (2.5, root), (3.25, root + 10)):
+            voice(base + beat, 0.22, midi(note), 0.24, "bass")
+        for beat in (0.5, 2, 3.5):
+            for interval in (12, 15, 19, 22):
+                voice(base + beat, 0.24, midi(root + interval), 0.045, "organ")
+        if bar % 4 in (0, 2):
+            for beat, note in hook:
+                voice(base + beat, 0.2, midi(note - (5 if bar % 4 == 2 else 0)), 0.085, "lead")
+        else:
+            for beat, interval in ((0.75, 24), (1.5, 22), (2.25, 19), (3.5, 22)):
+                voice(base + beat, 0.22, midi(root + interval), 0.075, "lead")
+    pcm = array("h", (round(math.tanh(value * 1.12) * 25000) for value in samples))
     if sys.byteorder != "little":
         pcm.byteswap()
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -42,13 +42,12 @@ def main():
     game = Game(testing=True)
     exported = []
     try:
-        for screen, story, filename in (("menu", False, "menu.png"), ("songs", False, "freeplay.png"), ("songs", True, "story-mode.png"), ("help", False, "options.png"), ("controls", False, "controls.png")):
-            game.state, game.story_mode = screen, story
+        for screen, filename in (("menu", "menu.png"), ("songs", "play.png"), ("help", "options.png"), ("controls", "controls.png")):
+            game.state = screen
             game.render()
             path = args.output / filename
             pg.image.save(game.canvas, str(path))
             exported.append(path)
-        game.story_mode = False
         prepare(game, "headache", 0, 0.8)
         prepare(game, "headache", game.duration - 0.01, 0.8)
         game.finish()
@@ -168,7 +167,7 @@ def main():
             print(f"Preview: {path.name} ({path.stat().st_size} bytes)")
             if args.emit_base64:
                 # Keep CI logs small enough for the GitHub connector to read.
-                if path.name not in ("hit-effects.gif", "gameplay-headache.png", "player-motion.gif", "victory.png", "gameover.png"):
+                if path.name not in ("menu.png", "play.png", "victory.png", "gameover.png"):
                     continue
                 data = base64.b64encode(path.read_bytes()).decode("ascii")
                 chunks = [data[i:i + 7000] for i in range(0, len(data), 7000)]

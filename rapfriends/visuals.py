@@ -129,6 +129,23 @@ class Painter:
             self.fonts[key] = pg.font.Font(str(path), size) if path.exists() else pg.font.SysFont("verdana,dejavusans,arial", size, bold=bold)
         return self.fonts[key]
 
+    def art_font(self, size, role="menu", value=""):
+        filename = "STREET demo.otf" if role == "logo" else "Onstreet.ttf"
+        key = ("art", size, filename)
+        if key not in self.fonts:
+            path = self.font_root / filename
+            try:
+                self.fonts[key] = pg.font.Font(str(path), size) if path.exists() else self.font(size, True, True)
+            except (pg.error, OSError):
+                self.fonts[key] = self.font(size, True, True)
+        font = self.fonts[key]
+        # The free Street demo has only 30 glyphs. Never show missing-glyph boxes.
+        if (any(ord(c) > 126 or ord(c) < 32 for c in value)
+                or (role == "logo" and any(c != " " and not ("A" <= c <= "Z") for c in value))
+                or any(metric is None for metric in font.metrics(value))):
+            return self.font(size, True, True)
+        return font
+
     def text(self, value, size, color, pos, anchor="topleft", bold=False):
         image = self.font(size, bold).render(str(value), True, color)
         rect = image.get_rect(**{anchor: pos})
@@ -167,7 +184,7 @@ class Painter:
     def lettering(self, value, size, color, pos, angle=0):
         key = (value, size, color, angle)
         if key not in self.letter_cache:
-            font = self.font(size, True, True)
+            font = self.art_font(size, "menu", value)
             face = font.render(value, True, color)
             edge = font.render(value, True, (12, 10, 17))
             tile = pg.Surface((face.get_width() + 20, face.get_height() + 20), pg.SRCALPHA)
@@ -176,6 +193,36 @@ class Painter:
                 tile.blit(edge, (10 + dx, 10 + dy))
             tile.blit(face, (10, 10))
             self.letter_cache[key] = pg.transform.rotate(tile, angle)
+        tile = self.letter_cache[key]
+        rect = tile.get_rect(center=pos)
+        self.s.blit(tile, rect)
+        return rect
+
+    def funk_text(self, value, size, color, pos, angle=0, role="menu", max_width=1150):
+        """Chunky, hand-set menu lettering; body text keeps the readable Noto font."""
+        key = ("funk", value, size, color, angle, role, max_width)
+        if key not in self.letter_cache:
+            font = self.art_font(size, role, value)
+            widths = [font.size(c)[0] for c in value]
+            tile = pg.Surface((sum(widths) + 44, max(round(size * 1.9), font.get_height()) + 55), pg.SRCALPHA)
+            x = 22
+            for i, (char, width) in enumerate(zip(value, widths)):
+                face = font.render(char, True, color)
+                edge = font.render(char, True, (10, 8, 15))
+                glyph = pg.Surface((face.get_width() + 24, face.get_height() + 24), pg.SRCALPHA)
+                for dx in range(-6, 7, 2):
+                    for dy in range(-6, 7, 2):
+                        glyph.blit(edge, (12 + dx, 12 + dy))
+                glyph.blit(face, (12, 12))
+                glyph = pg.transform.rotate(glyph, (-5, 3, -2, 5, -3)[i % 5])
+                tile.blit(glyph, (x - 12, 18 + (0, 3, -2, 2)[i % 4]))
+                x += width
+            bounds = tile.get_bounding_rect()
+            tile = pg.transform.rotate(tile.subsurface(bounds).copy(), angle)
+            if tile.get_width() > max_width:
+                factor = max_width / tile.get_width()
+                tile = pg.transform.smoothscale(tile, (max_width, max(1, round(tile.get_height() * factor))))
+            self.letter_cache[key] = tile
         tile = self.letter_cache[key]
         rect = tile.get_rect(center=pos)
         self.s.blit(tile, rect)

@@ -39,7 +39,7 @@ class EndingGameTests(unittest.TestCase):
                 game.render()
                 self.assertEqual(len(game.buttons), 2)
                 game.event(pg.event.Event(pg.KEYDOWN, key=pg.K_ESCAPE))
-                self.assertEqual(game.state, "menu")
+                self.assertEqual(game.state, "songs")
         finally:
             game.stop_music()
 
@@ -68,7 +68,7 @@ class EndingGameTests(unittest.TestCase):
         finally:
             game.stop_music()
 
-    def test_surviving_completion_saves_result_and_story_continues(self):
+    def test_surviving_completion_saves_result_and_returns_to_same_play_selection(self):
         from main import Game
         from rapfriends.model import Session, Note
         game = Game(testing=True)
@@ -83,7 +83,7 @@ class EndingGameTests(unittest.TestCase):
             game.screen_started -= 1
             game.render()
             game.result_action()
-            self.assertEqual(game.song["id"], "nerves")
-            self.assertEqual(game.state, "play")
+            self.assertEqual(game.song["id"], "headache")
+            self.assertEqual(game.state, "songs")
         finally:
             game.stop_music()

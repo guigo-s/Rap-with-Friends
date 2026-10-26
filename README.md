@@ -1,6 +1,8 @@
 # Rap with Friends
 
-Telas de vitória, pausa e game over redesenhadas. Vitória mostra rank, score, combo, precisão e confetes; game over tem pose azul de derrota, coração partido, Retry e sons originais. A jogadora tem canto suavizado e idle com o bouncy antigo sincronizado com a plateia.
+Interface renovada a partir das referências oficiais do FNF: **Play** e **Options** no menu, sem Story Mode. Play tem lista com rolagem suave, recorde e dificuldade; Espaço ouve a faixa e Enter joga. Pausa com seleção por teclas/clique; vitória com resultados, rank e score animado; morte com fundo preto, pose azul e Retry. Ao sair da partida, a seleção da mesma música/dificuldade é preservada.
+
+Onstreet (wepfont.com) nos títulos e Street demo (fontsandfashion) no logotipo, com Noto para textos, números e caracteres ausentes nas versões gratuitas. As versões do DaFont são pessoais/demo, não licenças comerciais; consulte [os avisos das fontes](assets/fonts/FONTES-TERCEIROS.md). O menu toca um novo instrumental original de funk/hip-hop a **102 BPM**, com baixo sincopado, órgão, lead e bateria. [Referências e funcionamento da interface](docs/INTERFACE.md).
 
 Visual com sombras suaves no chão, contraste discreto nas bordas do cenário, brilho nos receptores ativos, sustains com reflexo e partículas de acerto em estrela. As artes da artista são preservadas.
 
@@ -14,7 +16,7 @@ HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e scor
 
 [Vitória](docs/previews/victory.png) · [Game over](docs/previews/gameover.png)
 
-**Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental boom-bap original em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos acompanham as teclas até serem soltas, inclusive antes da contagem terminar; o canto exige uma nota válida; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
+**Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental funk/hip-hop original de 102 BPM em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos acompanham as teclas até serem soltas, inclusive antes da contagem terminar; o canto exige uma nota válida; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
 
 ![Menu principal](docs/previews/menu.png)
 
@@ -22,7 +24,7 @@ HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e scor
 
 Em **Options → Controls**, há duas teclas por direção. Usa as setas para selecionar uma célula e Enter para capturar a nova tecla, ou clica nela. Esc cancela; Backspace restaura WASD e setas. Conflitos trocam as duas teclas. Atalhos do sistema/menu são reservados. As escolhas são guardadas, utilizadas nos acertos e sustains e mostradas durante o jogo. Options também permite ajustar o offset de áudio, tela inteira, som e plateia.
 
-Interface inspirada no FNF: menu principal com Story Mode, Freeplay e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. O adversário comprime na batida e recupera a altura com os pés apoiados. A jogadora suaviza as poses de canto, com o idle com o bouncy antigo sincronizado com a plateia. A jogadora usa o desenho original no idle, sem alternar frames. As quatro direções têm dois frames, no mesmo ritmo curto dos frames de erro. O primeiro frame preserva o desenho aprovado; o segundo acrescenta um pequeno movimento. Cada acerto reinicia a pose, incluindo notas repetidas. Os recordes dos mapas novos são separados dos antigos.
+Interface inspirada no FNF: menu principal com Play e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. O adversário comprime na batida e recupera a altura com os pés apoiados. A jogadora suaviza as poses de canto, com o idle com o bouncy antigo sincronizado com a plateia. A jogadora usa o desenho original no idle, sem alternar frames. As quatro direções têm dois frames, no mesmo ritmo curto dos frames de erro. O primeiro frame preserva o desenho aprovado; o segundo acrescenta um pequeno movimento. Cada acerto reinicia a pose, incluindo notas repetidas. Os recordes dos mapas novos são separados dos antigos.
 
 O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia. Pressiona **C** para alternar, inclusive durante a música, ou usa o botão **CENÁRIO** na seleção de faixas. A preferência é guardada. A jogadora já usa as cinco poses PNG criadas com base nas referências da equipa (idle, esquerda, baixo, cima e direita); as quatro poses de canto têm dois frames e suavização, com o idle com o bouncy antigo sincronizado com a plateia.
 
@@ -71,13 +73,13 @@ Os dois ícones da barra de vida têm a mesma altura visual de 92 px e aumentam 
 ## Controlos
 
 - **Setas ou A/S/W/D:** esquerda, baixo, cima e direita.
-- **Enter:** escolher; **esquerda/direita no menu:** mudar dificuldade.
-- **Esc/P:** pausa; **R na pausa:** recomeçar; **Backspace na pausa:** menu.
+- **Enter:** escolher; **esquerda/direita no Play:** mudar dificuldade; **Espaço no Play:** ouvir/parar a faixa.
+- **Esc/P:** pausa; **R na pausa:** recomeçar; **Backspace na pausa:** voltar ao Play.
 - **F11:** ecrã inteiro; **M:** som.
 
-Em **Jogar**, escolhe uma das quatro músicas com cima/baixo; esquerda/direita altera a dificuldade e Enter inicia a batalha. Controlas apenas as setas da direita. As setas da esquerda são executadas automaticamente pelo adversário. Nas notas com cauda, mantém a tecla até ao fim: completar a cauda vale mais 100 pontos; largar cedo quebra o combo e conta como falha. Quando a vida chega a zero, a música para e aparece o game over com Retry. ENTER/R tenta novamente a mesma faixa; ESC volta ao menu.
+Em **Play**, escolhe uma das quatro músicas com cima/baixo; esquerda/direita altera a dificuldade e Enter inicia a batalha. Controlas apenas as setas da direita. As setas da esquerda são executadas automaticamente pelo adversário. Nas notas com cauda, mantém a tecla até ao fim: completar a cauda vale mais 100 pontos; largar cedo quebra o combo e conta como falha. Quando a vida chega a zero, a música para e aparece o game over com Retry. ENTER/R tenta novamente a mesma faixa; ESC volta ao Play.
 
-O modo fácil usa o mapa fácil do mod com velocidade de deslocação inferior; normal usa o respetivo mapa normal. Os recordes são separados por música e dificuldade. As faixas do mod usam os mapas temporais adaptados de FNF, não uma sequência aleatória gerada pelo programa. A sincronização pode ser ajustada em **Como jogar**.
+No Garcello, Fácil usa Normal do mod e Normal usa Hard, sem alterar os tempos das notas. Os recordes são separados por música e dificuldade. As faixas do mod usam os mapas temporais adaptados de FNF, não uma sequência aleatória gerada pelo programa. A sincronização pode ser ajustada em **Options**.
 
 ## Desenvolver e adicionar personagens
 

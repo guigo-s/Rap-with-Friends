@@ -15,7 +15,7 @@ As músicas e os mapas do mod pertencem aos respetivos autores e **não estão a
 
 Fontes incluídas: Noto Sans e Noto Sans Display, Google, sob SIL Open Font License 1.1 (licença em `assets/fonts/OFL.txt`). Frames de erro da jogadora: gerados com assistência de IA a partir das referências da artista e ajustados conforme as orientações do responsável do projeto; dois frames por direção com efeito de nervosismo azul.
 
-Instrumental do lobby: composição procedural original de 92 BPM, com bateria boom-bap, baixo e teclas sintetizados pelo projeto, sem samples externos. Gerador em `rapfriends/audio.py`; áudio Vorbis em `assets/music/lobby.ogg`. Sons dos botões e splashes são também gerados pelo código. A plateia é animada pelo renderer a partir das duas artes da artista, sem alterar os JPG originais.
+Instrumental do lobby: composição procedural original de 102 BPM, com bateria funk/hip-hop, baixo sincopado, órgão e lead sintetizados pelo projeto, sem samples externos. Gerador em `rapfriends/audio.py`; áudio Vorbis em `assets/music/lobby.ogg`. Sons dos botões e splashes são também gerados pelo código. A plateia é animada pelo renderer a partir das duas artes da artista, sem alterar os JPG originais.
 
 Cenários do parque com e sem plateia: artista da equipa da escola. Os dois JPG originais estão preservados em `assets/stages`; todos os direitos das artes permanecem com a artista. O jogo ajusta apenas o enquadramento durante a renderização, sem deformar os desenhos.
 
@@ -43,3 +43,5 @@ As notas de canto, lados e sustains mantêm os tempos absolutos das fontes. Nota
 Ícones da jogadora: três estados redesenhados com assistência de IA a partir das referências da artista e do sprite aprovado, preservando cabelo castanho/azul, olhos sem esclera branca e sinais de nervosismo azuis. PNGs em `assets/ui/player-*.png`; o JPG original da artista permanece preservado.
 
 Tela de game over: pose de derrota da jogadora gerada com assistência de IA a partir do sprite e da reação azul aprovados, preservando o design da artista. Coração partido, layout, confetes e sons de derrota, retry e vitória são originais do projeto, com inspiração de interface no FNF. Os sons são sintetizados em `rapfriends/audio.py`; não foram copiados do jogo original.
+
+Fontes decorativas: **Onstreet**, wepfont.com, versão gratuita pessoal do DaFont; **STREET demo**, fontsandfashion, demo pessoal do DaFont. Arquivos preservados sem alteração. Créditos, origens e limitações em `assets/fonts/FONTES-TERCEIROS.md`; não são cobertas pela licença MIT do código. Noto continua responsável por texto corrido, números e glifos ausentes.
