@@ -6,7 +6,7 @@ import unittest
 
 from rapfriends.unlock import SequenceInput, SEQUENCE
 from rapfriends.model import load_chart
-from tools.prepare_bonus import TRACKS, convert_track
+from tools.prepare_bonus import TRACKS, convert_track, osu_sections
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -46,7 +46,7 @@ class ExtraChartTests(unittest.TestCase):
                 data, notes, duration = load_chart(ROOT / "charts" / song[difficulty], difficulty == "easy")
                 content = (ROOT / data["source_file"]).read_text(encoding="utf-8")
                 self.assertEqual(hashlib.sha256(content.encode()).hexdigest(), data["source_sha256"])
-                expected = convert_track(json.loads(content), entry, duration, difficulty)
+                expected = convert_track(content if entry.get("format") == "osu4k" else json.loads(content), entry, duration, difficulty)
                 self.assertEqual(data["notes"], expected["notes"])
                 self.assertEqual(len(notes), len(expected["notes"]))
                 self.assertGreater(len(notes), 500)
@@ -62,9 +62,31 @@ class ExtraChartTests(unittest.TestCase):
             {"time": 1500, "id": 1, "sLen": 0, "type": 1},
             {"time": 2000, "id": 2, "sLen": 0, "type": 2}]}],
             "noteTypes": ["Nota veneno", "No Animation"]}
-        chart = convert_track(data, TRACKS[-1], 4)
+        chart = convert_track(data, TRACKS[4], 4)
         self.assertEqual([(n["lane"], n["length"], n["side"]) for n in chart["notes"]],
                          [(0, 0.5, "player"), (2, 0, "player")])
+
+
+    def test_osu_four_lanes_hold_times_and_mirrored_accompaniment(self):
+        content = "[General]\nMode:3\n[Difficulty]\nCircleSize:4\n[HitObjects]\n64,192,1000,1,0,0:0:0:0:\n448,192,1500,128,0,2250:0:0:0:0:"
+        chart = convert_track(content, TRACKS[-1], 4)
+        player = [n for n in chart["notes"] if n["side"] == "player"]
+        self.assertEqual([(n["beat"] * 60 / chart["bpm"], n["lane"], n["length"]) for n in player], [(1, 0, 0), (1.5, 3, 0.75)])
+        opponent = [dict(n, side="player") for n in chart["notes"] if n["side"] == "opponent"]
+        self.assertEqual(player, opponent)
+        with self.assertRaises(ValueError):
+            osu_sections(content.replace("CircleSize:4", "CircleSize:7"))
+        with self.assertRaises(ValueError):
+            osu_sections(content.replace("2250:", "1250:"))
+
+    def test_new_tracks_are_complete_and_distinct_in_the_hidden_catalog(self):
+        catalog = json.loads((ROOT / "charts/bonus-catalog.json").read_text())
+        self.assertEqual([s["id"] for s in catalog[-3:]], ["come-along-with-me", "silly-billy", "fly-of-beelzebub"])
+        self.assertEqual(len({s["id"] for s in catalog}), 8)
+        fly = catalog[-1]
+        _, easy, _ = load_chart(ROOT / "charts" / fly["easy"], True)
+        _, normal, _ = load_chart(ROOT / "charts" / fly["normal"], False)
+        self.assertLess(len(easy), len(normal))
 
 
 @unittest.skipUnless(importlib.util.find_spec("pygame"), "Pygame necessário")
@@ -80,7 +102,7 @@ class ExtraGameTests(unittest.TestCase):
                 self.assertEqual(game.state, "menu")
             game.event(pg.event.Event(pg.KEYDOWN, key=keys[SEQUENCE[-1]]))
             self.assertEqual(game.state, "extras")
-            self.assertEqual(len(game.catalog), 5)
+            self.assertEqual(len(game.catalog), 8)
             game.render()
             game.event(pg.event.Event(pg.KEYDOWN, key=pg.K_ESCAPE))
             self.assertEqual(game.state, "menu")
@@ -104,7 +126,7 @@ class ExtraGameTests(unittest.TestCase):
                 game.song_index = i
                 game.start()
                 self.assertEqual(game.state, "play", game.notice)
-                self.assertGreater(game.duration, 140)
+                self.assertGreater(game.duration, 120)
                 game.update(game.origin)
                 self.assertTrue(game.music_started)
                 game.pause()
@@ -116,5 +138,24 @@ class ExtraGameTests(unittest.TestCase):
             self.assertFalse(game.extra_mode)
             self.assertIs(game.catalog, game.regular_catalog)
             self.assertEqual(game.song_index, 0)
+        finally:
+            game.stop_music()
+
+    def test_new_tracks_can_be_completed_and_return_to_the_same_hidden_selection(self):
+        from main import Game
+        from tools.export_previews import prepare
+        game = Game(testing=True)
+        try:
+            game.open_extras()
+            for song in game.catalog[-3:]:
+                meta, _, duration = load_chart(ROOT / "charts" / song["normal"])
+                prepare(game, song["id"], duration - 0.01)
+                game.finish()
+                self.assertEqual(game.state, "result", song["id"])
+                self.assertEqual(game.session.misses, 0, song["id"])
+                game.return_to_play()
+                self.assertEqual(game.state, "extras")
+                self.assertEqual(game.song["id"], song["id"])
+                game.render()
         finally:
             game.stop_music()

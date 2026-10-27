@@ -2,6 +2,14 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Três novas faixas adicionais — 27/10/2026
+
+Menu adicional ampliado de cinco para oito músicas, mantendo as cinco anteriores e a mesma sequência de acesso, sem divulgar o acesso na interface normal. Adicionados Come Along With Me (Pibby: Apocalypse), Silly Billy (Hit Single) e Fly of Beelzebub (Calamity).
+
+Durações dos OGG incluídos: 205,33 s, 374,57 s e 136,65 s, respectivamente. Mapas convertidos com 1.032, 2.130 e 2.382 cabeças no total; Fly também inclui Classic com 1.448 cabeças. No mapa 4K de Fly, o jogador preserva todas as notas e o adversário acompanha uma cópia espelhada. Os JSON dos dois primeiros e os .osu Classic/Expert de Fly foram preservados, com hashes e fontes fixadas no gerador. Sem alteração do ritmo, da velocidade visual, dos sprites ou da interface principal.
+
+Validação local Python 3.12 / pygame-ce 2.5.3 / drivers SDL dummy: testes de integridade e equivalência dos mapas, importação 4K e sustains, áudio Vorbis, acesso oculto, ausência de faixas adicionais no catálogo normal e conclusão perfeita das três músicas com retorno à mesma seleção. A suíte completa tem 59 testes. Captura do menu adicional gerada diretamente pelo renderer; créditos e limites das adaptações detalhados em CREDITOS.md.
+
 ## Play, fontes urbanas e novo lobby — 26/10/2026
 
 Validação local Linux com Python 3.12 e pygame-ce 2.5.3, drivers SDL dummy: **56 testes aprovados, sem skips**, incluindo sete regressões novas da interface. Smoke test com **16 batalhas**: oito vitórias e oito derrotas. O workflow Windows continua validando instalação, rollback e capturas após a publicação; os resultados históricos abaixo correspondem às versões indicadas.

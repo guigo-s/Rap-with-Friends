@@ -51,5 +51,38 @@
     "normal": "bonus/its-a-me.json",
     "bpm": 160.0,
     "easy": "bonus/its-a-me.json"
+  },
+  {
+    "id": "come-along-with-me",
+    "title": "Come Along With Me",
+    "artist": "Awe / Pibby: Apocalypse team",
+    "group": "PIBBY: APOCALYPSE",
+    "label": "ORIGINAL",
+    "normal": "bonus/come-along-with-me.json",
+    "bpm": 180.0,
+    "easy": "bonus/come-along-with-me.json"
+  },
+  {
+    "id": "silly-billy",
+    "title": "Silly Billy",
+    "artist": "Churgney Gurgney, Ironik, duccly, SPACENAUTICA, honkish / Hit Single",
+    "group": "HIT SINGLE",
+    "label": "ORIGINAL",
+    "normal": "bonus/silly-billy.json",
+    "bpm": 173.0,
+    "easy": "bonus/silly-billy.json"
+  },
+  {
+    "id": "fly-of-beelzebub",
+    "title": "Fly of Beelzebub",
+    "artist": "DM DOKURO / Calamity; chart MCXopjesh, T0a5t3r",
+    "group": "CALAMITY",
+    "variants": {
+      "easy": "CLASSIC 4K",
+      "normal": "EXPERT 4K"
+    },
+    "easy": "bonus/fly-of-beelzebub-easy.json",
+    "bpm": 180.0,
+    "normal": "bonus/fly-of-beelzebub.json"
   }
 ]
