@@ -55,7 +55,7 @@ jobs:
             & $python "$root/app/main.py" --screenshot "$env:RUNNER_TEMP/$screen.png" --screen $screen
             if ($LASTEXITCODE -ne 0) { throw "Captura $screen falhou" }
           }
-          foreach ($song in @('nerves', 'release', 'demo')) {
+          foreach ($song in @('nerves', 'release', 'nyaw', 'genocide')) {
             & $python "$root/app/main.py" --screenshot "$env:RUNNER_TEMP/play-$song.png" --screen play --song $song
             if ($LASTEXITCODE -ne 0) { throw "Captura $song falhou" }
           }

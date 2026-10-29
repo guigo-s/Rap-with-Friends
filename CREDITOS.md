@@ -23,7 +23,7 @@ Jogadora: idle com um frame e quatro poses de canto com dois frames cada, gerada
 
 Setas amarelo/roxo/azul/vermelho e rosto do jogador com olhos em espiral: arte fornecida pela artista da equipa da escola. Os JPG originais são preservados em `assets/ui`; a autoria e os direitos destas artes continuam a pertencer à artista.
 
-Código Python, cenário desenhado pelo programa, personagens provisórios Byte/Nova e instrumental de demonstração “Primeiro encontro”: conteúdo original deste projeto, sob a licença MIT em `LICENSE`.
+Código Python, cenário desenhado pelo programa e instrumental do menu: conteúdo original deste projeto, sob a licença MIT em `LICENSE`. A antiga faixa Primeiro encontro foi removida do catálogo, dos assets e do gerador.
 
 Os desenhos provisórios não são os sprites do Garcello ou do Boyfriend. As pastas `assets/characters/opponent` e `assets/characters/player` continuam disponíveis para integrar a arte da equipa da escola.
 
@@ -54,3 +54,16 @@ Fontes decorativas: **Onstreet**, wepfont.com, versão gratuita pessoal do DaFon
 - **Fly of Beelzebub** — DM DOKURO, trilha de Terraria Calamity. Mapas Classic e Expert publicados por **MCXopjesh**, com Expert de **T0a5t3r**, no [conjunto 2130847 do osu!mania](https://osu.ppy.sh/beatmapsets/2130847). O autor explica que esses mapas vieram de seu projeto FNF. RWF usa o áudio que acompanha os mapas, de 136,65 segundos, para manter a sincronização, e adapta as quatro colunas preservando todos os instantes e sustains do jogador. As mesmas notas são espelhadas na pista do adversário para acompanhamento visual; os lados não são uma transcrição de um duelo FNF original. A seleção oferece **Classic 4K** e **Expert 4K**, sem redução automática. O pacote público foi obtido pelo espelho Sayobot e fixado por SHA256 no gerador; os arquivos .osu são preservados com finais de linha normalizados para LF. [Música original pelo compositor](https://dmdokuro.bandcamp.com/track/fly-of-beelzebub).
 
 Instrumental e vozes de Come Along With Me e Silly Billy foram misturados sem deslocar o início. As três gravações foram convertidas para Vorbis mono a 22.050 Hz. Os mapas-fonte e respectivos hashes estão em charts/source-bonus; o preparo reproduzível está em tools/prepare_bonus.py. Os arquivos são incluídos no pacote e funcionam offline após instalar/atualizar. A autoria de músicas/mapas permanece com os criadores citados; não estão sob a licença MIT do código.
+
+
+## Weeks de Kapi e Tabi — 29/10/2026
+
+- **Arcade Showdown / Kapi:** Wocky, Beathoven, Hairball e Nyaw, de PaperKitty e equipe. Gravações e mapas da fonte [Zyflx/FNF-VS-Kapi-V1-Source](https://github.com/Zyflx/FNF-VS-Kapi-V1-Source/tree/b8cba51ccfaf531a0ba499183425fcb192780fb2), usando os OGG de instrumental e vozes. O port contém mapas Normal e Hard com as mesmas cabeças em algumas faixas; o RWF preserva esse conteúdo, sem inventar notas extras.
+- **Vs. Tabi:** My Battle, Last Chance e Genocide, de Tenzubushi e equipe. Gravações e mapas da fonte [FirePlayz132/FnfVsTabi](https://github.com/FirePlayz132/FnfVsTabi/tree/31f8d17860de95ac3f41ab3c1f524020c2393bda).
+
+As sete faixas aparecem na seleção comum, depois do Garcello. Fácil usa o mapa Normal e Normal usa Hard. A conversão preserva instantes absolutos, lados e sustains, unifica cabeças duplicadas e mistura instrumental/vozes sem deslocamento. Áudios e mapas são incluídos para uso offline. Cenas, inimigos originais, diálogos e mecânicas exclusivas dos mods não são portados; são usados o cenário e os personagens do RWF. Fontes, hashes e preparo estão em `tools/prepare_weeks.py` e `charts/source-weeks`. Os direitos dos mods permanecem com seus criadores, fora da licença MIT do código.
+
+Ícone da janela e do atalho Windows: conversão da cabeça aprovada da jogadora, arte em `assets/ui/player-normal.png`; ICO multirresolução em `assets/ui/game.ico`. Sem alteração do desenho original.
+
+
+Uniformes dos dois personagens: polos da Seduc Ceará adaptadas com assistência de IA a partir da fotografia fornecida em 29/10/2026, preservando o estilo e as poses aprovados. Foram atualizados os 18 quadros ativos da jogadora (idle, canto, erro e derrota), seus PNGs de fallback e as cinco poses do adversário. A camisa tem gola branca, barras/ombros verdes e amarelos, faixas curvas verdes/amarelas e brasão simplificado. Calças, tênis, microfones, expressões de erro e os ícones de rosto foram mantidos. Os sprites foram recortados com escala uniforme e pés em y=486, em canvas RGBA 512 × 512.

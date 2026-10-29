@@ -439,7 +439,7 @@ class Painter:
             self.stages[theme] = back
         self.s.blit(self.stages[theme], (0, 0))
         self.text("RAP WITH FRIENDS", 23, (118, 220, 213), (1008, 323), "center", True)
-        self.text("AFTER CLASS", 35, (54, 91, 103), (320, 385), "center", True)
+        self.text("DEPOIS DA AULA", 35, (54, 91, 103), (320, 385), "center", True)
         # Animated fog and speaker cones follow the beat.
         fog = pg.Surface((1280, 720), pg.SRCALPHA)
         for i in range(5):

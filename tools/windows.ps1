@@ -120,7 +120,7 @@ try {
         if ($folders.Count -ne 1) { throw 'Arquivo GitHub invalido.' }
         $SourceDirectory = $folders[0].FullName
     }
-    foreach ($file in @('main.py', 'requirements.txt', 'CONFIGURAR.bat', 'INICIAR.bat', 'ATUALIZAR.bat', 'rapfriends\__init__.py', 'rapfriends\audio.py', 'rapfriends\model.py', 'rapfriends\visuals.py', 'tools\windows.ps1', 'tools\verify_install.py', 'tools\github-download.ps1')) {
+    foreach ($file in @('main.py', 'requirements.txt', 'CONFIGURAR.bat', 'INICIAR.bat', 'ATUALIZAR.bat', 'rapfriends\__init__.py', 'rapfriends\jogo.py', 'rapfriends\telas.py', 'rapfriends\config.py', 'rapfriends\idioma.py', 'rapfriends\entrada.py', 'tools\smoke_test.py', 'assets\ui\game.ico', 'rapfriends\audio.py', 'rapfriends\model.py', 'rapfriends\visuals.py', 'tools\windows.ps1', 'tools\verify_install.py', 'tools\github-download.ps1')) {
         if (-not (Test-Path -LiteralPath (Join-Path $SourceDirectory $file))) { throw "Download incompleto: falta $file." }
     }
     if (-not (Test-Path -LiteralPath (Join-Path $SourceDirectory 'charts\catalog.json'))) {
@@ -163,6 +163,7 @@ try {
             $shortcut = $shell.CreateShortcut((Join-Path $desktop 'Rap with Friends.lnk'))
             $shortcut.TargetPath = Join-Path $InstallRoot 'INICIAR.bat'
             $shortcut.WorkingDirectory = $InstallRoot
+            $shortcut.IconLocation = (Join-Path $app 'assets\ui\game.ico') + ',0'
             $shortcut.Save()
         }
     } catch { Write-Host 'Atalho nao criado; pode abrir INICIAR.bat na pasta do jogo.' }

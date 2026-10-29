@@ -1,6 +1,99 @@
 [
-  {"id":"headache", "title":"Headache", "artist":"atsuover", "bpm":120, "normal":"headache.json", "easy":"headache-easy.json", "week":"GARCELLO / 01"},
-  {"id":"nerves", "title":"Nerves", "artist":"atsuover", "bpm":100, "normal":"nerves.json", "easy":"nerves-easy.json", "week":"GARCELLO / 02"},
-  {"id":"release", "title":"Release", "artist":"atsuover", "bpm":120, "normal":"release.json", "easy":"release-easy.json", "week":"GARCELLO / 03"},
-  {"id":"demo", "title":"Primeiro encontro", "artist":"Rap with Friends", "bpm":112, "normal":"primeiro_encontro.json", "easy":"primeiro_encontro.json", "week":"DEMO ORIGINAL"}
+  {
+    "id": "headache",
+    "title": "Headache",
+    "artist": "atsuover",
+    "bpm": 120,
+    "normal": "headache.json",
+    "easy": "headache-easy.json",
+    "week": "GARCELLO / 01"
+  },
+  {
+    "id": "nerves",
+    "title": "Nerves",
+    "artist": "atsuover",
+    "bpm": 100,
+    "normal": "nerves.json",
+    "easy": "nerves-easy.json",
+    "week": "GARCELLO / 02"
+  },
+  {
+    "id": "release",
+    "title": "Release",
+    "artist": "atsuover",
+    "bpm": 120,
+    "normal": "release.json",
+    "easy": "release-easy.json",
+    "week": "GARCELLO / 03"
+  },
+  {
+    "id": "wocky",
+    "title": "Wocky",
+    "artist": "PaperKitty / Arcade Showdown team",
+    "group": "KAPI",
+    "week": "KAPI",
+    "easy": "weeks/wocky-easy.json",
+    "bpm": 174.0,
+    "normal": "weeks/wocky.json"
+  },
+  {
+    "id": "beathoven",
+    "title": "Beathoven",
+    "artist": "PaperKitty / Arcade Showdown team",
+    "group": "KAPI",
+    "week": "KAPI",
+    "easy": "weeks/beathoven-easy.json",
+    "bpm": 120.0,
+    "normal": "weeks/beathoven.json"
+  },
+  {
+    "id": "hairball",
+    "title": "Hairball",
+    "artist": "PaperKitty / Arcade Showdown team",
+    "group": "KAPI",
+    "week": "KAPI",
+    "easy": "weeks/hairball-easy.json",
+    "bpm": 117.0,
+    "normal": "weeks/hairball.json"
+  },
+  {
+    "id": "nyaw",
+    "title": "Nyaw",
+    "artist": "PaperKitty / Arcade Showdown team",
+    "group": "KAPI",
+    "week": "KAPI",
+    "easy": "weeks/nyaw-easy.json",
+    "bpm": 178.0,
+    "normal": "weeks/nyaw.json"
+  },
+  {
+    "id": "my-battle",
+    "title": "My Battle",
+    "artist": "Tenzubushi / Vs. Tabi team",
+    "group": "TABI",
+    "week": "TABI",
+    "easy": "weeks/my-battle-easy.json",
+    "bpm": 160.0,
+    "normal": "weeks/my-battle.json"
+  },
+  {
+    "id": "last-chance",
+    "title": "Last Chance",
+    "artist": "Tenzubushi / Vs. Tabi team",
+    "group": "TABI",
+    "week": "TABI",
+    "easy": "weeks/last-chance-easy.json",
+    "bpm": 190.0,
+    "normal": "weeks/last-chance.json"
+  },
+  {
+    "id": "genocide",
+    "title": "Genocide",
+    "artist": "Tenzubushi / Vs. Tabi team",
+    "group": "TABI",
+    "week": "TABI",
+    "easy": "weeks/genocide-easy.json",
+    "bpm": 213.0,
+    "normal": "weeks/genocide.json"
+  }
 ]

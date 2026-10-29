@@ -1,12 +1,12 @@
 # Rap with Friends
 
-Interface renovada a partir das referências oficiais do FNF: **Play** e **Options** no menu, sem Story Mode. Play tem lista com rolagem suave, recorde e dificuldade; Espaço ouve a faixa e Enter joga. Pausa com seleção por teclas/clique; vitória com resultados, rank e score animado; morte com fundo preto, pose azul e Retry. Ao sair da partida, a seleção da mesma música/dificuldade é preservada.
+Interface renovada a partir das referências oficiais do FNF: **Jogar** e **Opções** no menu, sem modo história. Jogar tem lista com rolagem suave, recorde e dificuldade; Espaço ouve a faixa e Enter joga. Pausa com seleção por teclas/clique; vitória com resultados, rank e pontuação animado; morte com fundo preto, pose azul e Tentar de novo. Ao sair da partida, a seleção da mesma música/dificuldade é preservada.
 
 Onstreet (wepfont.com) nos títulos e Street demo (fontsandfashion) no logotipo, com Noto para textos, números e caracteres ausentes nas versões gratuitas. As versões do DaFont são pessoais/demo, não licenças comerciais; consulte [os avisos das fontes](assets/fonts/FONTES-TERCEIROS.md). O menu toca um novo instrumental original de funk/hip-hop a **102 BPM**, com baixo sincopado, órgão, lead e bateria. [Referências e funcionamento da interface](docs/INTERFACE.md).
 
-Visual com sombras suaves no chão, contraste discreto nas bordas do cenário, brilho nos receptores ativos, sustains com reflexo e partículas de acerto em estrela. As artes da artista são preservadas.
+Visual com sombras suaves no chão, contraste discreto nas bordas do cenário, brilho nos receptores ativos, sustains com reflexo e partículas de acerto em estrela. A identidade das artes da artista é preservada; os dois personagens agora vestem a farda branca, verde e amarela da Seduc Ceará.
 
-HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e score com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. A plateia e o idle do adversário seguem o metrônomo. O idle da jogadora acompanha a plateia no metrônomo; as poses de canto dela usam a mesma suavização do adversário. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Com Ghost Tapping desligado, apertar fora de uma nota quebra o combo e conta um erro. Ligado em Options, teclas vazias não penalizam; notas perdidas e sustains interrompidos continuam contando. A escolha é salva; o padrão é desligado. O alvo continua acompanhando a tecla pressionada.
+HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e pontuação com contorno sobre o cenário. Fontes Noto incluídas no pacote garantem leitura consistente. Setas com stroke preto. A plateia e o idle do adversário seguem o metrônomo. O idle da jogadora acompanha a plateia no metrônomo; as poses de canto dela usam a mesma suavização do adversário. Canto só dispara em acertos e sustains válidos; teclas vazias disparam uma animação curta de erro (dois frames por direção), azulada e com três riscos azuis na testa. Com Ignorar teclas vazias desligado, apertar fora de uma nota quebra o combo e conta um erro. Ligado em Opções, teclas vazias não penalizam; notas perdidas e sustains interrompidos continuam contando. A escolha é salva; o padrão é desligado. O alvo continua acompanhando a tecla pressionada.
 
 ![Poses normais com dois frames](docs/previews/normal-animations.gif)
 
@@ -16,21 +16,21 @@ HUD sem faixas, nomes ou campos escuros: tempo da música no centro, vida e scor
 
 [Vitória](docs/previews/victory.png) · [Game over](docs/previews/gameover.png)
 
-**Scroll Speed** em Options ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental funk/hip-hop original de 102 BPM em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos acompanham as teclas até serem soltas, inclusive antes da contagem terminar; o canto exige uma nota válida; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
+**Velocidade** em Opções ajusta a velocidade visual entre 0,5x e 4,0x (padrão 1,8x). Não altera os tempos do mapa nem o áudio. O lobby toca um instrumental funk/hip-hop original de 102 BPM em loop; M alterna o som. Botões reagem ao cursor, clique e navegação. Acertos geram splashes coloridos e julgamentos com salto e cores distintas. Alvos acompanham as teclas até serem soltas, inclusive antes da contagem terminar; o canto exige uma nota válida; segurar não acerta automaticamente novas notas de toque. A plateia também comprime no ritmo, preservando os JPG originais.
 
 ![Menu principal](docs/previews/menu.png)
 
 ![Configuração de teclas](docs/previews/controls.png)
 
-Em **Options → Controls**, há duas teclas por direção. Usa as setas para selecionar uma célula e Enter para capturar a nova tecla, ou clica nela. Esc cancela; Backspace restaura WASD e setas. Conflitos trocam as duas teclas. Atalhos do sistema/menu são reservados. As escolhas são guardadas, utilizadas nos acertos e sustains e mostradas durante o jogo. Options também permite ajustar o offset de áudio, tela inteira, som e plateia.
+Em **Opções → Controles**, há duas teclas por direção. Usa as setas para selecionar uma célula e Enter para capturar a nova tecla, ou clica nela. Esc cancela; Backspace restaura WASD e setas. Conflitos trocam as duas teclas. Atalhos do sistema/menu são reservados. As escolhas são guardadas, utilizadas nos acertos e sustains e mostradas durante o jogo. Opções também permite ajustar o offset de áudio, tela inteira, som e plateia.
 
-Interface inspirada no FNF: menu principal com Play e Options, letras grandes contornadas e seleção de dificuldade. No Garcello, **Fácil = Normal do FNF** e **Normal = Hard do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. O adversário comprime na batida e recupera a altura com os pés apoiados. A jogadora suaviza as poses de canto, com o idle com o bouncy antigo sincronizado com a plateia. A jogadora usa o desenho original no idle, sem alternar frames. As quatro direções têm dois frames, no mesmo ritmo curto dos frames de erro. O primeiro frame preserva o desenho aprovado; o segundo acrescenta um pequeno movimento. Cada acerto reinicia a pose, incluindo notas repetidas. Os recordes dos mapas novos são separados dos antigos.
+Interface inspirada no FNF: menu principal com Jogar e Opções, letras grandes contornadas e seleção de dificuldade. No Garcello, Kapi e Tabi, **Fácil = Normal do FNF** e **Normal = Difícil do FNF**, com os JSON de origem preservados em `charts/source-fnf` e testes de equivalência das notas e sustains. As setas de jogo têm cerca de 92 px e os receptores 101 px. O adversário comprime na batida e recupera a altura com os pés apoiados. A jogadora suaviza as poses de canto, com o idle com o bouncy antigo sincronizado com a plateia. A jogadora usa o desenho original no idle, sem alternar frames. As quatro direções têm dois frames, no mesmo ritmo curto dos frames de erro. O primeiro frame preserva o desenho aprovado; o segundo acrescenta um pequeno movimento. Cada acerto reinicia a pose, incluindo notas repetidas. Os recordes dos mapas novos são separados dos antigos.
 
 O jogo inclui os dois cenários do parque feitos pela artista: com e sem plateia. Pressiona **C** para alternar, inclusive durante a música, ou usa o botão **CENÁRIO** na seleção de faixas. A preferência é guardada. A jogadora já usa as cinco poses PNG criadas com base nas referências da equipa (idle, esquerda, baixo, cima e direita); as quatro poses de canto têm dois frames e suavização, com o idle com o bouncy antigo sincronizado com a plateia.
 
 ![Parque sem plateia](docs/previews/gameplay-sem-plateia.png)
 
-Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Cenário de batalha, adversário à esquerda, jogador à direita e quatro setas para cada lado. Inclui Headache, Nerves e Release, do mod Garcello, e uma música de demonstração original. A jogadora e o adversário usam as artes preparadas a partir dos designs da artista.
+Jogo de ritmo em **Python**, para apresentar o curso de informática à comunidade escolar. Cenário de batalha, adversário à esquerda, jogador à direita e quatro setas para cada lado. Inclui Headache, Nerves e Release, do mod Garcello, e as weeks clássicas do Kapi e do Tabi. A jogadora e o adversário usam as artes preparadas a partir dos designs da artista.
 
 Repositório: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
@@ -64,7 +64,7 @@ Capturas automáticas da versão com as artes da equipa:
 
 [Print de Nerves](docs/previews/gameplay-nerves.png) · [Print de Release](docs/previews/gameplay-release.png)
 
-Na gameplay, o adversário aparece 25% maior que a jogadora, com escala proporcional e pés alinhados no chão. O adversário tem balanço contínuo, compressão leve durante o canto e suavização da inclinação ao trocar de direção e voltar ao idle. O movimento usa o relógio da música e congela na pausa. O adversário usa as cinco poses do primeiro design aprovado, com jaqueta vermelha, óculos com raios e tênis verdes. Os dois personagens têm três ícones conforme sua própria vida: confiante a partir de 50%, quase perdendo entre 25% e 50%, e desesperado até 25%. A jogadora mantém o cabelo castanho com azul e ganha suor, três linhas azuis e olhos em espiral nos estados de nervosismo.
+Na gameplay, o adversário aparece 25% maior que a jogadora, com escala proporcional e pés alinhados no chão. O adversário tem balanço contínuo, compressão leve durante o canto e suavização da inclinação ao trocar de direção e voltar ao idle. O movimento usa o relógio da música e congela na pausa. O adversário usa as cinco poses do primeiro design aprovado, com a polo branca/verde da Seduc Ceará, óculos com raios e tênis verdes. Os dois personagens têm três ícones conforme sua própria vida: confiante a partir de 50%, quase perdendo entre 25% e 50%, e desesperado até 25%. A jogadora mantém o cabelo castanho com azul e ganha suor, três linhas azuis e olhos em espiral nos estados de nervosismo.
 
 Os dois ícones da barra de vida têm a mesma altura visual de 92 px e aumentam 20% na batida, preservando a proporção de cada rosto, regressando suavemente ao tamanho normal. A barra usa contorno preto com cantos retos, vermelho `#ff0000` para o adversário e verde `#66ff33` para o jogador, conforme a referência visual. Os ícones acompanham a divisão das cores. O efeito usa o tempo da música e o BPM, acompanha a pausa e funciona tanto com a arte da equipa como com os ícones provisórios.
 
@@ -73,15 +73,17 @@ Os dois ícones da barra de vida têm a mesma altura visual de 92 px e aumentam 
 ## Controlos
 
 - **Setas ou A/S/W/D:** esquerda, baixo, cima e direita.
-- **Enter:** escolher; **esquerda/direita no Play:** mudar dificuldade; **Espaço no Play:** ouvir/parar a faixa.
-- **Esc/P:** pausa; **R na pausa:** recomeçar; **Backspace na pausa:** voltar ao Play.
+- **Enter:** escolher; **esquerda/direita na seleção:** mudar dificuldade; **Espaço na seleção:** ouvir/parar a faixa.
+- **Esc/P:** pausa; **R na pausa:** recomeçar; **Backspace na pausa:** voltar à seleção.
 - **F11:** ecrã inteiro; **M:** som.
 
-Em **Play**, escolhe uma das quatro músicas com cima/baixo; esquerda/direita altera a dificuldade e Enter inicia a batalha. Controlas apenas as setas da direita. As setas da esquerda são executadas automaticamente pelo adversário. Nas notas com cauda, mantém a tecla até ao fim: completar a cauda vale mais 100 pontos; largar cedo quebra o combo e conta como falha. Quando a vida chega a zero, a música para e aparece o game over com Retry. ENTER/R tenta novamente a mesma faixa; ESC volta ao Play.
+Em **Jogar**, escolhe uma das dez músicas com cima/baixo; esquerda/direita altera a dificuldade e Enter inicia a batalha. Controlas apenas as setas da direita. As setas da esquerda são executadas automaticamente pelo adversário. Nas notas com cauda, mantém a tecla até ao fim: completar a cauda vale mais 100 pontos; largar cedo quebra o combo e conta como falha. Quando a vida chega a zero, a música para e aparece o game over com Tentar de novo. ENTER/R tenta novamente a mesma faixa; ESC volta à seleção.
 
-No Garcello, Fácil usa Normal do mod e Normal usa Hard, sem alterar os tempos das notas. Os recordes são separados por música e dificuldade. As faixas do mod usam os mapas temporais adaptados de FNF, não uma sequência aleatória gerada pelo programa. A sincronização pode ser ajustada em **Options**.
+Nas três weeks, Fácil usa Normal do mod e Normal usa Hard, sem alterar os tempos das notas. Os recordes são separados por música e dificuldade. As faixas do mod usam os mapas temporais adaptados de FNF, não uma sequência aleatória gerada pelo programa. A sincronização pode ser ajustada em **Opções**.
 
 ## Desenvolver e adicionar personagens
+
+Para explicar o projeto, começa pelo [guia do código](GUIA-CODIGO.md). O ponto de entrada `main.py` tem 71 linhas; teclado, regras e telas ficam separados, com comentários apenas onde necessários. A janela e o atalho do Windows usam a cabeça da jogadora como ícone.
 
 Consulta [LEIA-ME.md](LEIA-ME.md) para executar a partir do código, integrar os PNGs da artista e editar a música e o mapa de notas. Para fazer alterações, trabalha numa cópia do repositório, não dentro de `app`: uma atualização substitui essa pasta. A versão anterior só fica guardada até à atualização seguinte.
 

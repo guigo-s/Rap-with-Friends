@@ -21,7 +21,7 @@ class ArrowRenderingTests(unittest.TestCase):
                 game.event(pg.event.Event(pg.KEYDOWN, key=pg.K_RETURN))
                 self.assertTrue(game.ghost_tapping)
                 self.assertTrue(json.loads(game.save_path.read_text())["ghost_tapping"])
-                with patch("main.data_directory", return_value=Path(folder)):
+                with patch("rapfriends.jogo.data_directory", return_value=Path(folder)):
                     restored = Game()
                 self.assertTrue(restored.ghost_tapping)
                 restored.stop_music()
@@ -96,7 +96,7 @@ class ArrowRenderingTests(unittest.TestCase):
             plain = [str(c.args[0]) for c in text.call_args_list]
             outlined = [str(c.args[0]) for c in hud.call_args_list]
             self.assertTrue(any(v.startswith("0:12 /") for v in outlined))
-            self.assertTrue(any(v.startswith("Score:") for v in outlined))
+            self.assertTrue(any(v.startswith("Pontos:") for v in outlined))
             self.assertFalse(any("BYTE" in v or "NOVA" in v or "BPM" in v or "HEADACHE" in v for v in plain + outlined))
         finally:
             game.stop_music()
@@ -189,7 +189,7 @@ class ArrowRenderingTests(unittest.TestCase):
                 self.assertIn(0, game.held_lanes)
                 game.event(pygame.event.Event(pygame.KEYUP, key=pygame.K_z))
                 self.assertNotIn(0, game.held_lanes)
-                with patch("main.data_directory", return_value=Path(folder)):
+                with patch("rapfriends.jogo.data_directory", return_value=Path(folder)):
                     restored = Game(testing=False)
                 self.assertEqual(restored.bindings, game.bindings)
                 restored.stop_music()

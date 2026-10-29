@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import wave
 
-from rapfriends.audio import generate_demo
+from rapfriends.audio import generate_lobby, LOBBY_BPM
 from rapfriends.model import Note, Session, load_chart
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,22 +39,21 @@ class RhythmTests(unittest.TestCase):
         self.assertEqual(len(session.advance(1)), 1)
         self.assertEqual(session.misses, 0)
 
-    def test_maps_are_playable(self):
-        path = ROOT / "charts" / "primeiro_encontro.json"
-        for easy in (False, True):
-            _, notes, duration = load_chart(path, easy)
-            session = Session(notes)
-            player_notes = [n for n in notes if n.side == "player"]
-            for note in player_notes:
-                session.advance(note.time)
+    def test_easy_filter_keeps_whole_beats_without_changing_note_times(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "chart.json"
+            path.write_text(json.dumps({"bpm": 120, "beats": 10, "duration": 5, "notes": [
+                {"beat": beat, "lane": lane, "side": "player"}
+                for beat, lane in ((1, 0), (1.5, 1), (2, 2), (2.5, 3))]}))
+            _, normal, _ = load_chart(path)
+            _, easy, duration = load_chart(path, True)
+            self.assertEqual([n.time for n in normal], [0.5, 0.75, 1, 1.25])
+            self.assertEqual([n.time for n in easy], [0.5, 1])
+            session = Session(easy)
+            for note in easy:
                 session.hit(note.lane, note.time)
             session.advance(duration + 1)
             self.assertEqual(session.accuracy, 100)
-            self.assertEqual(session.hits, len(player_notes))
-            self.assertGreater(len(player_notes), 30)
-        _, normal, _ = load_chart(path)
-        _, easy, _ = load_chart(path, True)
-        self.assertLess(len(easy), len(normal))
 
     def test_invalid_chart_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -66,13 +65,13 @@ class RhythmTests(unittest.TestCase):
 
     def test_generated_audio_format_and_duration(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "demo.wav"
-            generate_demo(path, bpm=120, beats=4)
+            path = Path(folder) / "lobby.wav"
+            generate_lobby(path, rate=8000)
             with wave.open(str(path)) as audio:
                 self.assertEqual(audio.getnchannels(), 1)
                 self.assertEqual(audio.getsampwidth(), 2)
-                self.assertEqual(audio.getframerate(), 22050)
-                self.assertAlmostEqual(audio.getnframes() / audio.getframerate(), 2.3, places=3)
+                self.assertEqual(audio.getframerate(), 8000)
+                self.assertAlmostEqual(audio.getnframes() / audio.getframerate(), 64 * 60 / LOBBY_BPM, places=3)
                 self.assertTrue(any(audio.readframes(audio.getnframes())))
 
 

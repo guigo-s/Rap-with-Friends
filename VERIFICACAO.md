@@ -2,6 +2,20 @@
 
 Repositório privado: [guigo-s/Rap-with-Friends](https://github.com/guigo-s/Rap-with-Friends).
 
+## Português, Kapi, Tabi, ícone e organização do código — 29/10/2026
+
+Catálogo comum com dez músicas: três do Garcello, quatro da week clássica do Kapi (Wocky, Beathoven, Hairball, Nyaw) e três do Tabi (My Battle, Last Chance, Genocide). As oito faixas adicionais continuam no menu oculto. Primeiro encontro foi removida do catálogo, do WAV, do JSON e dos geradores; o jogo não a recria ao iniciar.
+
+Os quatorze mapas das novas weeks preservam notas, lados e sustains dos mapas Normal/Hard da origem. Fácil usa Normal; Normal usa Hard. Algumas dificuldades do port do Kapi contêm as mesmas notas e são preservadas. Áudios incluídos em Vorbis mono, com instrumental e vozes misturados sem deslocamento.
+
+Menus, opções, controles, pausa, pontuação, resultados, derrota, dificuldades e nomes de teclas em português. Títulos das músicas e nome do projeto permanecem próprios. A cabeça da jogadora é usada como ícone da janela; o atalho Windows recebe um ICO de 16 a 256 pixels. O teste local valida o contêiner ICO e a configuração do atalho; a exibição do atalho depende do Windows e não foi observada no ambiente Linux.
+
+O main.py tem 71 linhas. Entrada em rapfriends/entrada.py, coordenação em rapfriends/jogo.py, telas em rapfriends/telas.py, regras em model.py e configurações/idioma em módulos pequenos. Não há frameworks novos nem herança extra. Comentários no fluxo extraído foram removidos; o único comentário do main explica o caminho de importação do Python portátil. GUIA-CODIGO.md descreve o laço, eventos, tempo das notas e roteiro de apresentação fora do código.
+
+Validação Linux, Python 3.12 e pygame-ce 2.5.3 com drivers SDL dummy: suíte completa com 63 testes aprovados, incluindo equivalência das novas weeks, navegação, idioma, ícone, importação do Python portátil, controles, preferências, game over e animações. Smoke test ampliado para 40 batalhas (vitória e derrota nas duas dificuldades de todas as dez músicas). As capturas são exportadas pelo jogo.
+
+A fotografia da farda Seduc Ceará chegou durante a execução e foi aplicada aos dois personagens. Os 18 quadros ativos da jogadora (incluindo canto, erro e derrota), os PNGs de fallback e as cinco poses do adversário foram atualizados. Canvas RGBA 512 × 512, escala proporcional e pés em y=486. Os quadros de canto mantêm dois frames e o idle continua com um quadro e balanço do metrônomo. Ícones de vida e ícone da janela preservam as cabeças aprovadas. A suíte de 63 testes foi executada novamente com os novos sprites e passou.
+
 ## Três novas faixas adicionais — 27/10/2026
 
 Menu adicional ampliado de cinco para oito músicas, mantendo as cinco anteriores e a mesma sequência de acesso, sem divulgar o acesso na interface normal. Adicionados Come Along With Me (Pibby: Apocalypse), Silly Billy (Hit Single) e Fly of Beelzebub (Calamity).

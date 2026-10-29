@@ -1,6 +1,6 @@
 # Rap with Friends
 
-Protótipo jogável em **Python + Pygame**, para apresentar o curso de informática à comunidade escolar. Inspirado nas mecânicas de jogos como Friday Night Funkin. Código, cenário, instrumental de demonstração e desenhos provisórios originais. As três músicas e mapas do mod Garcello têm créditos e direitos próprios em CREDITOS.md.
+Protótipo jogável em **Python + Pygame**, para apresentar o curso de informática à comunidade escolar. Inspirado nas mecânicas de jogos como Friday Night Funkin. O código e o instrumental do menu são originais. Músicas e mapas de Garcello, Kapi e Tabi têm créditos e direitos próprios em CREDITOS.md. O [guia do código](GUIA-CODIGO.md) apresenta o fluxo do programa para explicar na escola.
 
 ## Começar no Windows
 
@@ -12,7 +12,7 @@ Se o repositório for privado, o instalador inicia a autenticação no navegador
 2. Extrai o ZIP inteiro para uma pasta onde possas escrever, por exemplo `Documentos\RapWithFriends`.
 3. Prepara o ambiente de desenvolvimento com os comandos abaixo. O instalador automático usa o seu próprio Python, sem alterar esta cópia de desenvolvimento.
 
-O jogo abre numa janela 1280 × 720 que pode ser redimensionada. Em **Jogar**, escolhe **Headache** (1:47), **Nerves** (1:55), **Release** (2:24) ou a demo original **Primeiro encontro** (0:51). A batalha tem um cenário comum, o adversário à esquerda e o jogador à direita. Cada lado tem quatro setas. Só controlas as setas da direita; o adversário joga automaticamente à esquerda.
+O jogo abre numa janela 1280 × 720 que pode ser redimensionada. Em **Jogar**, escolhe **Headache** (1:47), **Nerves** (1:55), **Release** (2:24) e as sete músicas das weeks clássicas de **Kapi** e **Tabi**. A batalha tem um cenário comum, o adversário à esquerda e o jogador à direita. Cada lado tem quatro setas. Só controlas as setas da direita; o adversário joga automaticamente à esquerda.
 
 Também podes executar no terminal, dentro desta pasta:
 
@@ -31,13 +31,13 @@ py -3 -m venv .venv
 | Mudar fácil / normal no menu | Esquerda e direita |
 | Pausar / continuar | Esc ou P |
 | Recomeçar durante a pausa | R |
-| Voltar ao menu durante a pausa | Backspace |
+| Voltar à seleção durante a pausa | Backspace |
 | Repetir / voltar no resultado | Enter ou R / Esc |
 | Ligar ou desligar o som | M |
 | Ecrã inteiro | F11 |
-| Ajustar sincronização em Como jogar | - e +, passos de 10 ms |
+| Ajustar sincronização em Opções | - e +, passos de 10 ms |
 
-Os botões também aceitam o rato. As notas sobem: carrega quando coincidirem com o contorno. Nas notas com cauda, mantém a direção premida até ao fim. Completar uma cauda vale mais 100 pontos; soltar cedo conta como uma falha e quebra o combo. Uma tecla fora da janela conta como erro, desconta 10 pontos, reduz um pouco a vida e aciona a pose azul de erro; deixar passar uma nota conta como falha. A música continua até ao fim, mesmo com falhas, para facilitar demonstrações públicas.
+Os botões também aceitam o rato. As notas sobem: carrega quando coincidirem com o contorno. Nas notas com cauda, mantém a direção premida até ao fim. Completar uma cauda vale mais 100 pontos; soltar cedo conta como uma falha e quebra o combo. Uma tecla fora da janela conta como erro, desconta 10 pontos, reduz um pouco a vida e aciona a pose azul de erro; deixar passar uma nota conta como falha. Quando a vida chega a zero, a música para e aparece Tentar de novo.
 
 **Pontuação:** perfeito até 45 ms = 350; boa até 90 ms = 200; quase até 150 ms = 100. A precisão pondera cada acerto a 100%, 75% ou 40%, e cada falha a 0%. Uma falha quebra o combo. A classificação final é S (95%), A (85%), B (70%), C (50%) ou D. Os recordes são separados por música e dificuldade e guardados em `%LOCALAPPDATA%\RapWithFriends\progress.json`, juntamente com o ajuste de áudio.
 
@@ -45,7 +45,7 @@ Usa auscultadores com fio para reduzir atraso. Se os acertos surgirem com valore
 
 ## Integrar a arte da equipa
 
-**Byte** (robô) e **Nova** (estudante) são nomes e desenhos provisórios. Podem ser substituídos pelos personagens da artista.
+Os dois personagens já usam os sprites aprovados da artista. Os arquivos podem ser atualizados preservando as proporções e o apoio dos pés.
 
 Coloca PNGs com fundo transparente nestas pastas:
 
@@ -65,49 +65,24 @@ assets/characters/opponent/right.png
 
 Recomenda-se desenhar cada pose numa tela de 512 × 512 px, mantendo os pés e a escala consistentes. O programa preserva a proporção e encaixa cada PNG numa área de 245 × 270 px. A pose da direção aparece durante cerca de 220 ms. Se uma pose faltar, usa `idle.png`; sem imagens, desenha o personagem provisório. Para animar, pode usar uma pasta por pose com PNGs numerados (`idle/01.png`, `idle/02.png`, etc.). O [guia da artista](GUIA-DA-ARTISTA.md) mostra o processo, começando por um único desenho de corpo inteiro.
 
-Para mudar nomes, pesquisa `BYTE` e `NOVA` em `main.py`. Os desenhos provisórios estão em `rapfriends/visuals.py`.
+O carregamento e os movimentos dos sprites estão em `rapfriends/visuals.py`; a composição da batalha está em `rapfriends/telas.py`.
 
 ## Música e mapa de notas
 
-O ficheiro `assets/demo.wav` é um instrumental original gerado por `rapfriends/audio.py`. Não precisa de downloads. Caso o WAV não exista, o jogo gera-o na pasta de dados do utilizador.
+O catálogo normal está em `charts/catalog.json`. Há três faixas do Garcello, quatro do Kapi e três do Tabi. Cada entrada aponta para os mapas de Fácil e Normal. Os áudios OGG estão incluídos em `assets/music`; não é preciso gerar música ao abrir o jogo.
 
-O mapa editável está em `charts/primeiro_encontro.json`:
+Um mapa JSON guarda título, BPM, duração, caminho do áudio e lista de notas. Cada nota tem:
 
-```json
-{
-  "title": "Primeiro encontro",
-  "bpm": 112,
-  "beats": 96,
-  "audio": "demo.wav",
-  "notes": [
-    {"beat": 8, "lane": 0, "side": "opponent"},
-    {"beat": 12, "lane": 2, "side": "player"}
-  ]
-}
-```
+- `beat`: posição musical, convertida em segundos por `beat * 60 / bpm`.
+- `lane`: 0 esquerda, 1 baixo, 2 cima, 3 direita.
+- `side`: `player` para jogador, `opponent` para adversário.
+- `length`: duração opcional da nota de segurar, em segundos.
 
-- `beat` começa em zero no início do áudio. O tempo é `beat × 60 / bpm` segundos. Decimais permitem subdivisões.
-- `lane`: 0 = esquerda, 1 = baixo, 2 = cima, 3 = direita.
-- `side`: `player` para notas jogáveis à direita, `opponent` para notas automáticas à esquerda. O campo opcional `length` indica a duração de uma nota de segurar, em segundos.
-- `beats` define a duração da batalha e deve corresponder à música. Deixa pelo menos 150 ms entre a última nota e o fim.
-- A demo original simplifica o modo fácil removendo notas fora dos tempos inteiros. Nos mapas de Garcello, são usados os JSON fácil e normal adaptados do mod, incluindo notas fracionárias e sustains.
-
-Para usar outra música, coloca um WAV ou OGG original/autorizado em `assets/`, muda `audio`, `bpm`, `beats` e edita as notas do JSON. O início do ficheiro deve corresponder ao beat zero. Apenas substituir o áudio não sincroniza as notas automaticamente. As músicas selecionáveis estão em `charts/catalog.json`, com os caminhos dos mapas fácil e normal. Esta versão não inclui editor de mapas.
-
-`python tools/generate_chart.py` recria o mapa da demo **substituindo as alterações manuais**. Não é necessário executá-lo para jogar.
+Apenas trocar o áudio não sincroniza o mapa. Os mapas de origem estão preservados, com hashes, em `charts/source-fnf` e `charts/source-weeks`. `python -m tools.prepare_weeks` refaz as faixas de Kapi e Tabi a partir das fontes fixadas; é uma ferramenta de desenvolvimento que requer internet e FFmpeg. Não é necessária para jogar.
 
 ## Estrutura para aprender e continuar
 
-| Ficheiro | Responsabilidade |
-| --- | --- |
-| `main.py` | Janela, menus, teclado, relógio, pausa e recordes |
-| `rapfriends/model.py` | Notas, avaliação de acertos, combos e precisão |
-| `rapfriends/visuals.py` | Interface e personagens provisórios |
-| `rapfriends/audio.py` | Síntese do instrumental de demonstração |
-| `charts/primeiro_encontro.json` | Música e mapa de notas |
-| `tests/test_model.py` | Testes automáticos de regras e áudio |
-
-Para a apresentação do curso, podem mostrar como eventos do teclado, tempo, coordenadas, desenho, ficheiros JSON e áudio se combinam. A próxima etapa artística é integrar os personagens da equipa; depois podem acrescentar músicas, diálogo, sprites animados e um editor.
+Consulte [GUIA-CODIGO.md](GUIA-CODIGO.md). O fluxo é `main.py` → `jogo.py`, que recebe os eventos em `entrada.py`, consulta as regras em `model.py` e desenha por `telas.py` e `visuals.py`. Não há comentário em cada linha: o guia explica o fluxo fora do código.
 
 ## Verificar o projeto
 
@@ -130,6 +105,6 @@ Em ambientes sem ecrã, define `SDL_VIDEODRIVER=dummy` e `SDL_AUDIODRIVER=dummy`
 - **A janela fecha imediatamente:** executa o `.bat`, que mantém os erros visíveis. Confirma a instalação do Python e do Pygame.
 - **A escola bloqueia instalações:** pede ao responsável de informática para preparar Python e a dependência antes do evento. Não é preciso acesso de administrador para usar uma instalação Python por utilizador.
 - **Não há som:** confirma a saída de áudio do Windows, verifica a tecla M e reinicia o jogo depois de ligar os auscultadores.
-- **Desfasamento:** ajusta em Como jogar. Bluetooth pode introduzir atraso variável.
+- **Desfasamento:** ajusta em Opções. Bluetooth pode introduzir atraso variável.
 
 É um protótipo de projeto escolar, ainda sem validação presencial nos computadores da escola. Inclui código-fonte, não um executável `.exe`. A licença MIT em `LICENSE` cobre o código e o conteúdo original incluído. Os conteúdos do mod Garcello estão creditados separadamente em `CREDITOS.md`. Novas músicas e artes devem ter as suas próprias permissões e créditos.

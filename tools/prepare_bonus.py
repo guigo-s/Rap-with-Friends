@@ -94,7 +94,7 @@ def convert_track(data, entry, duration, difficulty="normal"):
             sections.append({"mustHitSection": line["type"] == 1, "sectionNotes": notes})
         data = {"song": {"bpm": entry["bpm"], "song": entry["title"], "notes": sections}}
     result = convert(data, entry["id"], duration, difficulty)
-    result.update(title=entry["title"], audio=f"music/bonus/{entry['id']}.ogg", preserve_all_notes=True,
+    result.update(title=entry["title"], audio=f"music/{entry.get('collection', 'bonus')}/{entry['id']}.ogg", preserve_all_notes=True,
                   chart_credit=entry["artist"], chart_source=entry.get("source_url") or f"https://github.com/{entry['repo'][0]}/tree/{entry['repo'][1]}")
     # Legacy Tricky indices >=8 are burning/death notes, not singable notes.
     return result
@@ -149,28 +149,31 @@ def prepare_osu(entry):
 def prepare(entry):
     if entry.get("format") == "osu4k":
         return prepare_osu(entry)
+    collection = entry.get("collection", "bonus")
     cache = Path(tempfile.gettempdir()) / "rwf-extra-source" / entry["repo"][1] / entry["id"]
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         audio = list(pool.map(lambda part: download(entry, f"{entry['audio']}/{part}.{entry['extension']}", cache / f"{part}.{entry['extension']}"), ("Inst", "Voices")))
-    destination = ROOT / "assets/music/bonus" / f"{entry['id']}.ogg"
+    destination = ROOT / f"assets/music/{collection}" / f"{entry['id']}.ogg"
     destination.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(audio[0]), "-i", str(audio[1]),
                     "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=longest:normalize=1",
                     "-vn", "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "5", str(destination)], check=True)
     duration = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(destination)], text=True))
     catalog = {key: entry[key] for key in ("id", "title", "artist", "group")}
-    for key in ("label", "variants"):
+    for key in ("label", "variants", "week"):
         if key in entry:
             catalog[key] = entry[key]
     for mode, remote in entry["charts"].items():
         cached = download(entry, remote, cache / Path(remote).name)
         content = cached.read_text(encoding="utf-8-sig").rstrip("\0")
-        source = ROOT / "charts/source-bonus" / entry["id"] / Path(remote).name
+        source = ROOT / f"charts/source-{collection}" / entry["id"] / Path(remote).name
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text(content, encoding="utf-8")
         result = convert_track(json.loads(content), entry, duration, mode)
         result.update(source_file=source.relative_to(ROOT).as_posix(), source_sha256=hashlib.sha256(content.encode()).hexdigest())
-        relative = f"bonus/{entry['id']}{'-easy' if mode == 'easy' else ''}.json"
+        if collection == "weeks":
+            result["source_difficulty"] = "normal" if mode == "easy" else "hard"
+        relative = f"{collection}/{entry['id']}{'-easy' if mode == 'easy' else ''}.json"
         chart = ROOT / "charts" / relative
         chart.parent.mkdir(parents=True, exist_ok=True)
         chart.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

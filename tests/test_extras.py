@@ -113,7 +113,7 @@ class ExtraGameTests(unittest.TestCase):
             for direction in SEQUENCE:
                 game.event(pg.event.Event(pg.KEYDOWN, key=keys[direction]))
             self.assertEqual(game.state, "songs")
-            self.assertEqual(len(game.catalog), 4)
+            self.assertEqual(len(game.catalog), 10)
         finally:
             game.stop_music()
 

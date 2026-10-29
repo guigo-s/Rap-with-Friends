@@ -41,7 +41,7 @@ class InterfaceTests(TestCase):
         g.render()
         self.key(pg.K_RETURN)
         self.assertEqual(g.state, 'play')
-        self.assertEqual(g.song['id'], 'demo')
+        self.assertEqual(g.song['id'], 'genocide')
 
     def test_mouse_selects_then_starts_and_scroll_wheel_navigates(self):
         g, pg = self.game, self.pg
@@ -93,14 +93,14 @@ class InterfaceTests(TestCase):
         g.testing = False
         g.audio_ok = False
         calls = []
-        with patch('main.time.perf_counter', return_value=10):
+        with patch('rapfriends.jogo.time.perf_counter', return_value=10):
             g.activate_ui(lambda: calls.append('done'))
             self.key(pg.K_DOWN)
             g.update()
             self.assertEqual(g.selected, 0)
             self.assertFalse(calls)
             g.render()
-        with patch('main.time.perf_counter', return_value=10.25):
+        with patch('rapfriends.jogo.time.perf_counter', return_value=10.25):
             g.update()
             g.update()
         self.assertEqual(calls, ['done'])
